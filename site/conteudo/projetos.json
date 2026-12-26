@@ -11,8 +11,8 @@
     "destaque": true,
     "foto": {
       "url": "/imagens/cozinha-l.jpg",
-      "largura": 1206,
-      "altura": 1487,
+      "largura": 2412,
+      "altura": 2974,
       "credito": null
     },
     "medidasEstimadas": true,
@@ -525,8 +525,8 @@
     "destaque": false,
     "foto": {
       "url": "/imagens/bancada-pia.jpg",
-      "largura": 1206,
-      "altura": 1477,
+      "largura": 2412,
+      "altura": 2954,
       "credito": null
     },
     "medidasEstimadas": true,
