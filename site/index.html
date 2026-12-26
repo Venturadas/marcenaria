@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Móveis planejados com protótipo 3D</title>
+  <meta name="description" content="Marcenaria de móveis planejados. Você vê o móvel em 3D antes do corte, com a medida de cada peça. Conheça os projetos e peça um orçamento.">
+  <meta name="theme-color" content="#12332c">
+  <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="module" src="/js/site/inicio.js"></script>
+</head>
+<body>
+  <a class="pular" href="#fazemos">Pular a apresentação em 3D</a>
+
+  <header class="topo">
+    <a class="topo__nome" href="/" data-marca="nome">Marcenaria</a>
+    <button class="topo__abrir" id="abrir-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="topo__menu" id="menu" aria-label="Principal">
+      <a href="#fazemos">O que fazemos</a>
+      <a href="#processo">Como trabalhamos</a>
+      <a href="#tecnologia">Tecnologia</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#oficina" data-bloco="sobre" hidden>A oficina</a>
+      <a class="topo__orcamento" href="#orcamento">Pedir orçamento</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. ABERTURA: a foto real que, com a rolagem, vira protótipo e se separa em peças.
+         data-modo muda o comportamento: "rolagem" (palco preso), "controle"
+         (controle deslizante, para quem pede menos movimento), "foto" (sem 3D)
+         e "vazio" (nenhum projeto publicado). -->
+    <section class="abertura" data-modo="rolagem" data-etapa="0" aria-label="Do projeto pronto às peças">
+      <div class="abertura__preso">
+
+        <div class="abertura__palco">
+          <div class="moldura" id="moldura">
+            <img class="moldura__foto" id="foto" alt="">
+            <canvas class="moldura__tela" id="tela" aria-hidden="true"></canvas>
+          </div>
+          <div class="deslizante" id="deslizante" hidden></div>
+        </div>
+
+        <div class="abertura__textos">
+          <div class="etapa etapa--1">
+            <h1>Seu móvel pronto em 3D antes do primeiro corte</h1>
+            <div class="etapa__resto">
+              <p id="convite" role="status">Carregando o projeto em destaque…</p>
+              <div class="etapa__acoes">
+                <a class="botao botao--claro" href="#orcamento">Pedir orçamento</a>
+                <button class="botao botao--contorno" id="tentar" type="button" hidden>Tentar de novo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="etapa etapa--2">
+            <h2>A foto vira protótipo</h2>
+            <p>O mesmo móvel, redesenhado em 3D com as suas medidas.</p>
+            <dl class="cotas" id="cotas"></dl>
+          </div>
+
+          <div class="etapa etapa--3">
+            <h2>Girando, aparece o que a foto esconde</h2>
+            <p>A profundidade dos armários, as laterais e o encontro de um módulo com o outro.</p>
+          </div>
+
+          <div class="etapa etapa--4">
+            <h2 id="titulo-pecas">Cada peça tem a sua medida</h2>
+            <p class="etapa__dica">Escolha uma peça na lista ou toque nela no desenho.</p>
+            <div class="pecas" id="pecas" role="region" aria-labelledby="titulo-pecas"></div>
+            <a class="etapa__ver" id="ver-projeto" href="#projetos">Ver o projeto completo</a>
+          </div>
+        </div>
+
+        <!-- É uma sequência de verdade, então vale mostrar em que ponto ela está -->
+        <nav class="passos" id="passos" aria-label="Etapas da apresentação">
+          <ol>
+            <li><button type="button" data-passo="0">Foto</button></li>
+            <li><button type="button" data-passo="1">Protótipo</button></li>
+            <li><button type="button" data-passo="2">Giro</button></li>
+            <li><button type="button" data-passo="3">Peças</button></li>
+          </ol>
+          <a href="#fazemos">Pular a apresentação</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 2. O QUE FAZEMOS: seis móveis desenhados na mesma escala, sobre o mesmo piso.
+         Os desenhos são gerados em js/site/comodos.js. -->
+    <section class="fazemos" id="fazemos" tabindex="-1" aria-labelledby="titulo-fazemos">
+      <div class="fazemos__cabeca">
+        <h2 id="titulo-fazemos">Um móvel para cada parede da casa</h2>
+        <p>Cada ambiente pede uma solução. Os desenhos são exemplos do que fazemos, todos na mesma escala.</p>
+      </div>
+      <ul class="casa" id="casa">
+        <li data-comodo="COZINHA"><h3>Cozinha</h3><p>Aéreos, bancada, gaveteiro e torre para os eletros.</p></li>
+        <li data-comodo="SALA"><h3>Sala</h3><p>Painel de TV, rack e estante com a fiação escondida.</p></li>
+        <li data-comodo="QUARTO"><h3>Quarto</h3><p>Guarda-roupa do piso ao teto, dividido para o que você guarda.</p></li>
+        <li data-comodo="BANHEIRO"><h3>Banheiro</h3><p>Gabinete suspenso e espelheira com material para área úmida.</p></li>
+        <li data-comodo="ESCRITORIO"><h3>Escritório</h3><p>Mesa na sua altura, gaveteiro e prateleiras.</p></li>
+        <li data-comodo="AREA_GOURMET"><h3>Área gourmet</h3><p>Bancada, adega e armários em volta da churrasqueira.</p></li>
+      </ul>
+    </section>
+
+    <!-- 3. COMO TRABALHAMOS: sequência real, marcada numa trena aberta -->
+    <section class="processo" id="processo" tabindex="-1" aria-labelledby="titulo-processo">
+      <h2 id="titulo-processo">Da parede vazia ao móvel instalado</h2>
+      <ol class="regua">
+        <li><h3>Medição no local</h3><p>Medimos parede, piso, tomadas e pontos de água. Parede fora de esquadro entra na conta desde o começo.</p></li>
+        <li><h3>Protótipo 3D</h3><p>O móvel é montado na tela com as medidas do ambiente. Você olha, pede mudanças e aprova.</p></li>
+        <li><h3>Plano de corte</h3><p>Do protótipo aprovado sai a lista de peças, distribuída nas chapas para sobrar pouco material.</p></li>
+        <li><h3>Produção</h3><p>Corte, fita de borda, furação e pré-montagem. Cada peça é conferida com a medida da lista.</p></li>
+        <li><h3>Instalação</h3><p>Montagem no local, com portas alinhadas e gavetas reguladas antes da entrega.</p></li>
+      </ol>
+    </section>
+
+    <!-- 4. TECNOLOGIA: prancha técnica desenhada com os números do projeto em destaque
+         (js/site/prancha.js). Sem projeto, fica só o detalhe do encaixe. -->
+    <section class="tecnologia" id="tecnologia" tabindex="-1" aria-labelledby="titulo-tecnologia">
+      <div class="tecnologia__cabeca">
+        <h2 id="titulo-tecnologia">Do protótipo sai o desenho da oficina</h2>
+        <p>Aprovado o 3D, as mesmas medidas viram vistas cotadas, lista de peças e plano de corte.</p>
+      </div>
+      <div class="prancha" id="prancha">
+        <figure class="prancha__elevacao" data-desenho="elevacao" hidden>
+          <div class="desenho"></div>
+          <figcaption><h3>Elevação</h3><p>O móvel visto de frente, porta por porta. As cotas em amarelo estão em milímetros.</p></figcaption>
+        </figure>
+        <figure class="prancha__planta" data-desenho="planta" hidden>
+          <div class="desenho"></div>
+          <figcaption><h3>Planta</h3><p>O mesmo móvel visto de cima. O tracejado marca os armários aéreos e os eletros.</p></figcaption>
+        </figure>
+        <figure class="prancha__corte" data-desenho="corte" hidden>
+          <div class="desenho"></div>
+          <figcaption><h3>Plano de corte</h3><p id="texto-corte"></p></figcaption>
+        </figure>
+        <figure class="prancha__encaixe" data-desenho="encaixe" hidden>
+          <div class="desenho"></div>
+          <figcaption><h3>Encaixe</h3><p>Porta e lateral vistas de cima, com a dobradiça embutida. É aqui que um milímetro faz diferença.</p></figcaption>
+        </figure>
+        <p class="prancha__carimbo" id="carimbo" hidden></p>
+      </div>
+    </section>
+
+    <!-- 5. PROJETOS -->
+    <section class="projetos" id="projetos" tabindex="-1" aria-labelledby="titulo-projetos">
+      <div class="projetos__cabeca">
+        <h2 id="titulo-projetos">Projetos</h2>
+        <div class="filtro" id="filtro" role="group" aria-label="Filtrar por cômodo" hidden></div>
+      </div>
+      <p class="so-leitor" id="aviso-filtro" role="status"></p>
+      <div id="lista-projetos" aria-busy="true">
+        <div class="espera"><span class="so-leitor">Carregando projetos…</span></div>
+      </div>
+    </section>
+
+    <!-- 6. A OFICINA: só aparece se houver texto em conteudo/marcenaria.json -->
+    <section class="oficina" id="oficina" tabindex="-1" aria-labelledby="titulo-oficina" data-bloco="sobre" hidden>
+      <h2 id="titulo-oficina">A oficina</h2>
+      <p data-marca="sobre"></p>
+    </section>
+
+    <!-- 7. ORÇAMENTO: o formulário não grava nada, só monta a mensagem -->
+    <section class="orcamento" id="orcamento" tabindex="-1" aria-labelledby="titulo-orcamento">
+      <div class="orcamento__texto">
+        <h2 id="titulo-orcamento">Conte o que você quer fazer</h2>
+        <p>Medida aproximada já serve para começar. A exata a gente tira no local.</p>
+        <div class="orcamento__direto">
+          <a data-marca="whatsapp" target="_blank" rel="noopener" hidden>Chamar direto no WhatsApp</a>
+          <a data-marca="email" hidden></a>
+          <a data-marca="instagram" target="_blank" rel="noopener" hidden></a>
+        </div>
+      </div>
+      <form class="formulario" id="formulario" novalidate>
+        <div class="campo campo--meio">
+          <label for="f-nome">Seu nome</label>
+          <input id="f-nome" name="nome" autocomplete="name" maxlength="80" required aria-describedby="erro-nome">
+          <p class="campo__erro" id="erro-nome" hidden>Escreva seu nome.</p>
+        </div>
+        <div class="campo campo--meio">
+          <label for="f-comodo">Cômodo</label>
+          <select id="f-comodo" name="comodo" required aria-describedby="erro-comodo">
+            <option value="">Escolha</option>
+            <option>Cozinha</option><option>Sala</option><option>Quarto</option><option>Banheiro</option>
+            <option>Escritório</option><option>Lavanderia</option><option>Área gourmet</option><option>Outro</option>
+          </select>
+          <p class="campo__erro" id="erro-comodo" hidden>Escolha o cômodo.</p>
+        </div>
+        <fieldset class="campo">
+          <legend>Medidas aproximadas em metros <span>(se souber)</span></legend>
+          <div class="campo__medidas">
+            <label>Largura<input name="largura" inputmode="decimal" maxlength="8" placeholder="3,10"></label>
+            <label>Altura<input name="altura" inputmode="decimal" maxlength="8" placeholder="2,70"></label>
+            <label>Profundidade<input name="profundidade" inputmode="decimal" maxlength="8" placeholder="0,60"></label>
+          </div>
+        </fieldset>
+        <div class="campo">
+          <label for="f-mensagem">O que você imagina <span>(opcional)</span></label>
+          <textarea id="f-mensagem" name="mensagem" rows="4" maxlength="900"></textarea>
+        </div>
+        <div class="formulario__envio">
+          <button class="botao" id="enviar" type="submit">Montar mensagem</button>
+          <p>Este site não guarda seus dados. O texto abre pronto para você conferir e enviar.</p>
+        </div>
+        <p class="formulario__retorno" id="retorno" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape__marca">
+      <p class="rodape__nome" data-marca="nome">Marcenaria</p>
+      <p>Móveis planejados sob medida<span data-marca="cidade"></span></p>
+    </div>
+    <nav aria-label="Rodapé">
+      <a href="#fazemos">O que fazemos</a>
+      <a href="#processo">Como trabalhamos</a>
+      <a href="#tecnologia">Tecnologia</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#orcamento">Pedir orçamento</a>
+    </nav>
+    <div class="rodape__contatos">
+      <a data-marca="whatsapp" target="_blank" rel="noopener" hidden>WhatsApp</a>
+      <a data-marca="email" hidden></a>
+      <a data-marca="instagram" target="_blank" rel="noopener" hidden></a>
+    </div>
+  </footer>
+
+  <noscript><p class="sem-script">Para ver os projetos em 3D, ative o JavaScript do navegador.</p></noscript>
+</body>
+</html>

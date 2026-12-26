@@ -1,0 +1,513 @@
+/* ==========================================================================
+   VITRINE — página inicial e página de projeto.
+   Ordem do arquivo: peças comuns, cabeçalho, palco, seções na ordem da página,
+   página de projeto, rodapé. As cores e espaços vêm de base.css.
+   ========================================================================== */
+
+:root {
+  --topo: 64px;                             /* altura do cabeçalho fixo */
+  --linha: rgb(28 38 36 / 0.18);            /* linha fina sobre fundo claro */
+  --linha-clara: rgb(244 247 245 / 0.22);   /* linha fina sobre fundo verde */
+}
+
+/* Âncoras do menu não podem parar escondidas atrás do cabeçalho fixo */
+html { scroll-padding-top: var(--topo); }
+[hidden] { display: none !important; }
+main > section:focus, .ficha__texto:focus { outline: none; }  /* recebem foco só pelo atalho */
+ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
+
+.pular {
+  position: absolute; left: var(--margem); top: -100px; z-index: 30;
+  padding: var(--e2); background: var(--papel); color: var(--grafite);
+}
+.pular:focus { top: var(--e1); }
+
+/* Botão claro, para usar em cima do verde */
+.botao--claro { background: var(--papel); border-color: var(--papel); color: var(--verde-fundo); }
+.botao--claro:hover { background: var(--verde-claro); }
+
+/* --- Cabeçalho ------------------------------------------------------------ */
+
+.topo {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--e3);
+  height: var(--topo);
+  padding: 0 var(--margem);
+  background: var(--verde-fundo); color: var(--papel);
+}
+.topo__nome {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 1.2rem; font-weight: 680; font-stretch: 118%; letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.topo__menu { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2rem); }
+.topo__menu a { padding: 0.7rem 0; font-size: 0.975rem; text-decoration: none; white-space: nowrap; }
+.topo__menu a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
+.topo__menu .topo__orcamento {
+  padding: 0.5rem 1rem; border: 1px solid var(--linha-clara); border-radius: var(--raio); font-weight: 600;
+}
+.topo__menu .topo__orcamento:hover { background: var(--papel); color: var(--verde-fundo); text-decoration: none; }
+.topo__abrir { display: none; }
+
+@media (max-width: 899px) {
+  .topo__abrir {
+    display: block; flex: none; min-height: 44px; padding: 0 1rem;
+    border: 1px solid var(--linha-clara); border-radius: var(--raio);
+    background: none; font-weight: 600; cursor: pointer;
+  }
+  .topo__menu {
+    display: none;
+    position: absolute; inset: var(--topo) 0 auto;
+    max-height: calc(100svh - var(--topo)); overflow-y: auto;
+    padding: var(--e1) var(--margem) var(--e4);
+    background: var(--verde-fundo); border-top: 1px solid var(--linha-clara);
+  }
+  .topo__menu.aberto { display: grid; gap: 0; }
+  .topo__menu a { padding: 0.95rem 0; border-bottom: 1px solid var(--linha-clara); font-size: 1.25rem; }
+  .topo__menu .topo__orcamento { margin-top: var(--e3); padding: 0.9rem; text-align: center; font-size: var(--texto-m); }
+}
+
+/* --- Palco: foto + 3D no mesmo lugar -------------------------------------- */
+
+.moldura { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.moldura__foto, .moldura__tela { position: absolute; inset: 0; width: 100%; height: 100%; }
+.moldura__foto { object-fit: contain; opacity: 0; transition: opacity 0.5s; }
+.moldura__foto.carregada { opacity: 1; }
+.moldura__tela { display: block; visibility: hidden; }
+.moldura--3d .moldura__tela { visibility: visible; }
+.moldura--3d .moldura__foto { visibility: hidden; }
+
+.deslizante {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e2);
+  color: var(--papel);
+}
+.deslizante button {
+  min-height: 48px; padding: 0 0.25rem; border: 0; background: none; font-weight: 600; cursor: pointer;
+}
+.deslizante button:hover { text-decoration: underline; text-underline-offset: 0.35em; }
+.deslizante input {
+  --p: 0;
+  appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: grab;
+}
+.deslizante input:active { cursor: grabbing; }
+.deslizante input::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, var(--papel) calc(var(--p) * 100%), var(--linha-clara) 0);
+}
+.deslizante input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--linha-clara); }
+.deslizante input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--papel); }
+.deslizante input::-webkit-slider-thumb {
+  appearance: none; width: 18px; height: 34px; margin-top: -15px;
+  border: 0; border-radius: var(--raio); background: var(--papel);
+}
+.deslizante input::-moz-range-thumb { width: 18px; height: 34px; border: 0; border-radius: var(--raio); background: var(--papel); }
+
+/* Medidas gerais: três colunas com um traço de cota em cima de cada número */
+.cotas { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e3); }
+.cotas div { display: flex; flex-direction: column-reverse; min-width: 6rem; }
+.cotas dt { font-size: var(--texto-p); }
+.cotas dd {
+  padding-top: 0.6rem; font-size: var(--texto-g); font-weight: 620; font-stretch: 112%; line-height: 1.3;
+  /* a cota: linha com os dois tracinhos das pontas */
+  background:
+    linear-gradient(var(--trena) 0 0) 0 4px / 100% 2px no-repeat,
+    linear-gradient(var(--trena) 0 0) 0 0 / 2px 10px no-repeat,
+    linear-gradient(var(--trena) 0 0) 100% 0 / 2px 10px no-repeat;
+}
+
+/* Lista de peças */
+.pecas__legenda { padding-bottom: var(--e1); font-size: var(--texto-p); opacity: 0.8; }
+.pecas__lista { overflow: auto; }
+.pecas__linha {
+  display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 0.75rem; align-items: center;
+  width: 100%; min-height: 56px; padding: 0.5rem 0.75rem;
+  border: 0; border-top: 1px solid var(--linha-clara); background: none; text-align: left; line-height: 1.3;
+}
+button.pecas__linha { cursor: pointer; }
+.pecas__cor { grid-row: span 2; width: 14px; height: 32px; border: 1px solid var(--linha-clara); border-radius: 2px; }
+.pecas__nome { font-weight: 600; }
+.pecas__material { grid-column: 2 / -1; grid-row: 2; font-size: var(--texto-p); opacity: 0.8; }
+.pecas__medida { grid-column: 3; grid-row: 1; }
+button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
+.pecas__linha[aria-pressed="true"], .pecas__linha[aria-pressed="true"]:hover { background: var(--papel); color: var(--grafite); }
+.pecas__linha[aria-pressed="true"] .pecas__medida { font-weight: 700; }
+.pecas__linha:focus-visible { outline-offset: -3px; box-shadow: none; }
+
+/* --- 1. Abertura ----------------------------------------------------------- */
+
+/* Versão parada: serve para "controle", "foto" e "vazio" */
+.abertura { background: var(--verde-fundo); color: var(--papel); }
+.abertura h1 { font-size: clamp(2.05rem, 1.2rem + 3vw, 4rem); }
+.abertura h2 { font-size: var(--titulo-m); }
+.abertura__preso { display: grid; gap: var(--e3); padding-bottom: var(--e4); }
+.abertura__palco .moldura { height: min(66svh, 123vw); }
+.abertura__palco .deslizante { padding: var(--e1) var(--margem); }
+.abertura__textos { display: grid; gap: var(--e4); padding: 0 var(--margem); }
+.etapa > p, .etapa__resto { margin-top: var(--e2); }
+.etapa .cotas { margin-top: var(--e3); }
+.etapa__acoes { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e3); }
+.etapa--4 .pecas { margin-top: var(--e2); }
+.etapa--4 .pecas__lista { max-height: 24rem; }
+.etapa__ver { display: inline-block; margin-top: var(--e1); padding: 0.6rem 0; font-weight: 600; text-underline-offset: 0.3em; }
+.abertura:not([data-modo="rolagem"]) :is(.etapa--2, .etapa--3, .passos),
+.abertura[data-modo="foto"] :is(.deslizante, .etapa__dica),
+.abertura[data-modo="vazio"] :is(.abertura__palco, .etapa--4) { display: none; }
+.abertura[data-modo="vazio"] .abertura__preso { padding-block: var(--e6); }
+
+@media (min-width: 900px) {
+  .abertura__preso {
+    grid-template: "texto palco" / minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0 var(--e4); padding-block: 0;
+  }
+  .abertura__textos { grid-area: texto; padding: var(--e5) 0 var(--e5) var(--margem); align-content: center; }
+  .abertura__palco { grid-area: palco; }
+  .abertura__palco .moldura { height: calc(100svh - var(--topo) - 64px); min-height: 420px; }
+  .abertura[data-modo="vazio"] .abertura__preso { grid-template: "texto" / minmax(0, 44rem); }
+}
+
+/* Palco preso: a mesma condição está em js/site/abertura.js */
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  .abertura[data-modo="rolagem"] { height: 420vh; }
+  .abertura[data-modo="rolagem"] .abertura__preso {
+    position: sticky; top: var(--topo);
+    height: calc(100svh - var(--topo));
+    grid-template: "palco" minmax(0, 1fr) "texto" auto "passos" auto / minmax(0, 1fr);
+    gap: 0; padding: 0; overflow: hidden;
+  }
+  .abertura[data-modo="rolagem"] .abertura__palco { grid-area: palco; min-height: 0; }
+  .abertura[data-modo="rolagem"] .moldura { height: 100%; min-height: 0; }
+  .abertura[data-modo="rolagem"] .deslizante { display: none; }
+
+  /* As quatro etapas ocupam a mesma célula: trocar de texto não empurra nada */
+  .abertura[data-modo="rolagem"] .abertura__textos {
+    grid-area: texto; gap: 0; padding: var(--e2) var(--margem) 0; min-height: 13.5rem; align-content: start;
+  }
+  .abertura[data-modo="rolagem"] .etapa {
+    grid-area: 1 / 1; min-width: 0; opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  [data-etapa="0"] .etapa--1, [data-etapa="1"] .etapa--2,
+  [data-etapa="2"] .etapa--3, [data-etapa="3"] .etapa--4 { opacity: 1 !important; pointer-events: auto !important; }
+
+  .passos { grid-area: passos; padding: 0 var(--margem) var(--e1); }
+  .passos ol { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .passos button {
+    position: relative; width: 100%; min-height: 44px; padding: 0.5rem 0 0; border: 0; background: none;
+    font-size: var(--texto-p); text-align: left; cursor: pointer;
+  }
+  /* Régua da sequência: o trecho grosso é a etapa atual */
+  .passos button::before {
+    content: ""; position: absolute; inset: 4px 0 auto; height: 1px; background: var(--papel); opacity: 0.45;
+  }
+  .passos button[aria-current] { font-weight: 700; }
+  .passos button[aria-current]::before { top: 3px; height: 3px; opacity: 1; }
+  .passos a { display: inline-block; padding: 0.4rem 0; font-size: var(--texto-p); text-underline-offset: 0.3em; }
+}
+
+/* Celular com palco preso: a lista vira uma fita que corre para o lado. Uma lista
+   rolando para baixo dentro do palco prenderia o dedo de quem só quer descer. */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  .abertura[data-modo="rolagem"] h1 { font-size: clamp(1.75rem, 7.6vw, 3rem); }
+  .abertura[data-modo="rolagem"] h2 { font-size: clamp(1.4rem, 6vw, 2.2rem); }
+  .abertura[data-modo="rolagem"] .etapa > p, .abertura[data-modo="rolagem"] .etapa__resto { margin-top: var(--e1); font-size: 1rem; line-height: 1.4; }
+  .abertura[data-modo="rolagem"] .etapa__acoes { display: none; } /* o menu e o fim da página já têm o pedido */
+  .abertura[data-modo="rolagem"] .etapa__dica { display: none; }
+  .abertura[data-modo="rolagem"] .etapa .cotas { margin-top: var(--e2); gap: var(--e2); flex-wrap: nowrap; }
+  .abertura[data-modo="rolagem"] .cotas div { min-width: 0; flex: 1; }
+  .abertura[data-modo="rolagem"] .pecas { margin: var(--e1) calc(-1 * var(--margem)) 0; }
+  .abertura[data-modo="rolagem"] .pecas__legenda { padding-inline: var(--margem); }
+  .abertura[data-modo="rolagem"] .pecas__lista {
+    display: flex; gap: var(--e1); padding: 0 var(--margem);
+    scroll-snap-type: x proximity; scroll-padding: var(--margem); scrollbar-width: none;
+  }
+  .abertura[data-modo="rolagem"] .pecas__lista li { flex: none; width: 12.5rem; scroll-snap-align: start; }
+  .abertura[data-modo="rolagem"] .pecas__linha {
+    grid-template-columns: 14px minmax(0, 1fr); height: 100%;
+    border: 1px solid var(--linha-clara); border-radius: var(--raio);
+  }
+  .abertura[data-modo="rolagem"] .pecas__nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .abertura[data-modo="rolagem"] .pecas__material { display: none; }
+  .abertura[data-modo="rolagem"] .pecas__medida { grid-column: 2; grid-row: 2; }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  .abertura[data-modo="rolagem"] .abertura__preso {
+    grid-template: "texto palco" minmax(0, 1fr) "passos palco" auto / minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--e4);
+  }
+  .abertura[data-modo="rolagem"] .abertura__textos {
+    grid-template-rows: minmax(0, 1fr); align-content: stretch; min-height: 0;
+    padding: var(--e3) 0 var(--e3) var(--margem);
+  }
+  .abertura[data-modo="rolagem"] .etapa { align-self: center; }
+  .abertura[data-modo="rolagem"] .etapa--4 { align-self: stretch; display: flex; flex-direction: column; min-height: 0; }
+  .abertura[data-modo="rolagem"] .etapa--4 .pecas { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .abertura[data-modo="rolagem"] .etapa--4 .pecas__lista { max-height: none; min-height: 0; }
+  .passos { padding: 0 0 var(--e2) var(--margem); }
+}
+
+/* --- 2. O que fazemos: seis móveis sobre o mesmo piso ---------------------- */
+
+.fazemos { padding: var(--e6) var(--margem); }
+.fazemos__cabeca { display: grid; gap: var(--e2); }
+.fazemos h2, .processo h2, .tecnologia h2, .projetos h2, .orcamento h2 { font-size: var(--titulo-m); }
+.casa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e4) 0; margin-top: var(--e4); }
+.casa svg { display: block; width: 100%; height: auto; overflow: visible; }
+.casa rect { fill: var(--papel); stroke: var(--verde); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.casa .apoio { stroke: var(--grafite-suave); stroke-dasharray: 4 3; }
+.casa .piso { stroke: var(--grafite); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.casa h3 { margin-top: var(--e2); padding-right: var(--e2); font-size: 1.15rem; }
+.casa p { margin-top: 0.4rem; padding-right: var(--e2); font-size: 0.95rem; line-height: 1.45; color: var(--grafite-suave); }
+.casa a { display: inline-block; padding: 0.5rem 0; font-size: 0.95rem; font-weight: 600; color: var(--verde); text-underline-offset: 0.3em; }
+
+@media (min-width: 900px) {
+  .fazemos__cabeca { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--e4); }
+  .casa { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .casa { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: var(--e5); }
+}
+
+/* --- 3. Como trabalhamos: uma trena aberta ---------------------------------- */
+
+.processo { padding: var(--e5) var(--margem); background: var(--verde-claro); }
+.regua { --passo-regua: 12px; counter-reset: etapa; margin-top: var(--e4); }
+.regua li { counter-increment: etapa; position: relative; padding: 0 0 var(--e4) 4.5rem; }
+.regua li:last-child { padding-bottom: 0; }
+.regua h3 { font-size: var(--texto-g); }
+.regua p { margin-top: var(--e1); }
+/* Risquinhos da régua: um curto a cada passo e um longo no começo da etapa */
+.regua li::before {
+  content: ""; position: absolute; left: 0; top: 0.35rem; bottom: -0.35rem; width: 28px;
+  background:
+    linear-gradient(var(--grafite) 0 0) 0 0 / 28px 2px no-repeat,
+    repeating-linear-gradient(to bottom, var(--grafite) 0 1px, transparent 1px var(--passo-regua)) 0 0 / 10px 100% no-repeat;
+}
+.regua li::after {
+  content: counter(etapa); position: absolute; left: 2.1rem; top: -0.1rem;
+  font-size: var(--texto-g); font-weight: 620; line-height: 1.05; font-stretch: 118%;
+}
+@media (min-width: 1100px) {
+  .processo { padding-block: var(--e6); }
+  .regua { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: var(--e5); }
+  .regua li, .regua li:last-child { padding: 6.5rem var(--e3) 0 0; }
+  .regua li::before {
+    inset: 0 0 auto; width: auto; height: 40px;
+    background:
+      linear-gradient(var(--grafite) 0 0) 0 0 / 2px 40px no-repeat,
+      repeating-linear-gradient(to right, var(--grafite) 0 1px, transparent 1px var(--passo-regua)) 0 0 / 100% 14px no-repeat;
+    border-top: 1px solid var(--grafite);
+  }
+  .regua li::after { left: 0; top: 3.25rem; font-size: 2rem; }
+}
+
+/* --- 4. Tecnologia: prancha de desenho técnico ------------------------------- */
+
+.tecnologia { padding: var(--e6) var(--margem); background: var(--verde); color: var(--papel); }
+.tecnologia__cabeca { display: grid; gap: var(--e2); }
+.prancha { display: grid; margin-top: var(--e4); border: 1px solid var(--linha-clara); }
+.prancha figure { min-width: 0; padding: clamp(1rem, 2.2vw, 2rem); border-bottom: 1px solid var(--linha-clara); }
+.prancha figcaption { margin-top: var(--e3); }
+.prancha figcaption h3 { font-size: 1.15rem; }
+.prancha figcaption p { margin-top: 0.4rem; font-size: 0.975rem; color: var(--verde-claro); }
+.desenho svg { display: block; width: 100%; height: auto; }
+.desenho rect { fill: var(--verde); stroke: var(--papel); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.desenho .eletro { stroke-dasharray: 4 3; opacity: 0.75; }
+.desenho .suspensa { fill: none; stroke-dasharray: 8 4; }
+.desenho .chapa { fill: none; stroke-width: 1.5; }
+.desenho .peca--corte { fill: rgb(244 247 245 / 0.14); }
+.desenho .ferragem { fill: var(--verde-claro); stroke: var(--papel); }
+.desenho .hachura { stroke: var(--papel); stroke-width: 0.75; opacity: 0.55; vector-effect: non-scaling-stroke; }
+.desenho .piso { stroke: var(--papel); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.cota line { stroke: var(--trena); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.cota text { fill: var(--trena); font-family: inherit; font-weight: 560; font-variant-numeric: tabular-nums; }
+.chapas { display: grid; gap: var(--e3) 40px; }
+.prancha__encaixe .desenho { max-width: 22rem; }
+.prancha__carimbo { display: flex; flex-wrap: wrap; gap: 0.25rem var(--e4); max-width: none; padding: 0.9rem clamp(1rem, 2.2vw, 2rem); font-size: var(--texto-p); }
+
+@media (min-width: 900px) {
+  .tecnologia__cabeca { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--e4); }
+  /* Folha dividida como uma prancha: a elevação manda, os detalhes ficam ao lado e abaixo */
+  .prancha { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .prancha__elevacao { grid-column: span 7; grid-row: span 2; border-right: 1px solid var(--linha-clara); }
+  .prancha__planta { grid-column: span 5; }
+  .prancha__encaixe { grid-column: span 5; order: 1; }
+  .prancha__corte { grid-column: span 12; order: 2; }
+  .prancha__carimbo { grid-column: 1 / -1; order: 3; }
+  /* Sem projeto publicado sobra só o encaixe: ele ocupa a folha */
+  .prancha__elevacao[hidden] ~ .prancha__encaixe { grid-column: 1 / -1; }
+}
+
+/* --- 5. Projetos ----------------------------------------------------------- */
+
+.projetos { padding: var(--e6) var(--margem); }
+.projetos__cabeca { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e2) var(--e4); margin-bottom: var(--e4); }
+.projetos__cabeca > a { padding: 0.5rem 0; font-weight: 600; text-underline-offset: 0.3em; }
+.filtro { display: flex; flex-wrap: wrap; gap: 0 var(--e3); }
+.filtro button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--grafite-suave); cursor: pointer; }
+.filtro button:hover { color: var(--grafite); }
+.filtro button[aria-pressed="true"] { border-color: var(--grafite); color: var(--grafite); font-weight: 650; }
+
+.espera { height: 70vh; background: var(--verde-claro); }
+.recado { padding: var(--e4) 0; font-size: var(--texto-g); color: var(--grafite-suave); }
+
+.projeto { position: relative; }
+.projeto__foto { position: relative; overflow: hidden; background: var(--verde-claro); }
+.projeto__foto img { width: 100%; height: auto; aspect-ratio: var(--proporcao); object-fit: cover; }
+.projeto h3 a { text-decoration: none; }
+.projeto h3 a::after { content: ""; position: absolute; inset: 0; }  /* clicar na foto também abre */
+.projeto:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.projeto:has(a:focus-visible) { outline: 3px solid var(--trena); outline-offset: 6px; box-shadow: 0 0 0 6px var(--grafite); }
+.projeto h3 a:focus-visible { outline: none; box-shadow: none; }
+.projeto__medidas { margin-top: var(--e1); color: var(--grafite-suave); }
+
+/* Etiqueta em forma de fita de trena, com os risquinhos embaixo */
+.trena {
+  position: absolute; left: 0; bottom: 0; padding: 0.45rem 0.9rem 0.8rem;
+  background:
+    repeating-linear-gradient(to right, var(--grafite) 0 1px, transparent 1px 8px) 0 100% / 100% 6px no-repeat,
+    var(--trena);
+  color: var(--grafite); font-weight: 650; line-height: 1.2;
+}
+
+/* Faixas: foto em pé de um lado e texto do outro, trocando de lado a cada projeto */
+.faixas { display: grid; gap: var(--e5); }
+.projeto--faixa .projeto__texto { padding-top: var(--e3); }
+.projeto--faixa h3 { font-size: var(--titulo-m); }
+.projeto__descricao { margin-top: var(--e3); }
+.projeto__convite {
+  display: inline-flex; align-items: center; min-height: 48px; margin-top: var(--e3); padding: 0 var(--e3);
+  border: 1px solid var(--verde); border-radius: var(--raio); color: var(--verde); font-weight: 600;
+}
+.projeto:hover .projeto__convite { background: var(--verde); color: var(--papel); }
+
+@media (max-width: 699px) {
+  /* No celular a foto em pé vai de borda a borda */
+  .projeto__foto { margin-inline: calc(-1 * var(--margem)); }
+  .trena { left: var(--margem); }
+  .fileiras { display: grid; gap: var(--e4); }
+  .faixas + .fileiras { margin-top: var(--e4); }
+  .fileiras .projeto__texto { padding-top: var(--e2); }
+}
+@media (min-width: 700px) {
+  .projeto--faixa { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: end; }
+  .projeto--faixa .projeto__texto { padding: 0 0 var(--e2); }
+  .projeto--faixa:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); padding-left: 8vw; }
+  .projeto--faixa:nth-child(even) .projeto__foto { order: 2; }
+  .projeto--faixa:nth-child(even) .projeto__texto { align-self: start; padding: var(--e2) 0 0; }
+  /* Foto muito alta não pode passar da tela */
+  .projeto--faixa .projeto__foto { justify-self: start; width: min(100%, calc(92svh * var(--proporcao))); min-width: min(100%, 22rem); }
+  .projeto--faixa:nth-child(even) .projeto__foto { justify-self: end; }
+
+  /* Fileiras: a largura cresce conforme a proporção, então a altura da fila fica igual */
+  .fileiras { --altura-fila: clamp(17rem, 30vw, 34rem); display: flex; flex-wrap: wrap; gap: var(--e4) var(--e3); }
+  .faixas + .fileiras { margin-top: var(--e5); }
+  .fileiras .projeto { flex: var(--proporcao) 1 calc(var(--altura-fila) * var(--proporcao)); max-width: calc(var(--altura-fila) * var(--proporcao) * 1.5); }
+  .fileiras .projeto__texto { padding-top: var(--e2); }
+}
+.fileiras h3 { font-size: 1.25rem; }
+
+/* --- 6. A oficina ----------------------------------------------------------- */
+
+.oficina { display: grid; gap: var(--e3); padding: 0 var(--margem) var(--e6); }
+.oficina h2 { font-size: 1.25rem; }
+.oficina p { max-width: 38ch; font-size: clamp(1.4rem, 1rem + 1.7vw, 2.3rem); font-weight: 480; line-height: 1.3; white-space: pre-line; letter-spacing: -0.01em; }
+@media (min-width: 900px) {
+  .oficina { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); align-items: baseline; }
+}
+
+/* --- 7. Orçamento ------------------------------------------------------------ */
+
+.orcamento { display: grid; gap: var(--e4); padding: var(--e5) var(--margem); background: var(--verde-claro); }
+.orcamento__texto > p { margin-top: var(--e2); }
+.orcamento__direto { display: grid; justify-items: start; margin-top: var(--e3); }
+.orcamento__direto a { padding: 0.6rem 0; font-weight: 600; text-underline-offset: 0.3em; overflow-wrap: anywhere; }
+.formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); }
+.campo { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
+.campo label, .campo legend { display: block; padding: 0; font-weight: 600; }
+.campo :is(label, legend) span { font-weight: 400; color: var(--grafite-suave); }
+.campo :is(input, select, textarea) {
+  display: block; width: 100%; min-height: 52px; margin-top: 0.4rem; padding: 0.75rem 0.9rem;
+  border: 1px solid var(--grafite-suave); border-radius: var(--raio); background-color: var(--papel); font-weight: 400;
+}
+/* Ao levar o foco para um erro, o rótulo também tem de aparecer abaixo do cabeçalho */
+.campo :is(input, select, textarea) { scroll-margin-top: calc(var(--topo) + 4rem); }
+.campo textarea { resize: vertical; }
+.campo ::placeholder { color: var(--grafite-suave); opacity: 0.75; }
+.campo [aria-invalid="true"] { border-color: var(--erro); border-width: 2px; }
+.campo__erro { margin-top: 0.4rem; color: var(--erro); font-size: 0.95rem; font-weight: 600; }
+.campo__medidas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e2); margin-top: 0.5rem; }
+.campo__medidas label { font-size: var(--texto-p); font-weight: 500; }
+.campo__medidas input { font-size: var(--texto-m); }
+.formulario__envio { grid-column: 1 / -1; display: grid; gap: var(--e2); justify-items: start; }
+.formulario__envio p { font-size: 0.95rem; }
+.formulario__retorno { grid-column: 1 / -1; font-weight: 600; }
+.formulario__retorno:empty { display: none; }
+@media (min-width: 700px) {
+  .campo--meio { grid-column: span 1; }
+  .formulario__envio { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--e3); }
+}
+@media (min-width: 1000px) {
+  .orcamento { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--e5); padding-block: var(--e6); }
+}
+
+/* --- Página de projeto -------------------------------------------------------- */
+
+.ficha__palco { background: var(--verde-fundo); color: var(--papel); }
+.ficha__palco .deslizante { padding: 0 var(--margem) var(--e1); }
+.ficha__palco .moldura { height: min(62svh, 123vw); }
+.ficha__texto { padding: var(--e4) var(--margem) var(--e5); }
+.ficha__texto h1 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); }
+.ficha__local { margin-top: var(--e1); color: var(--grafite-suave); }
+.ficha__local:empty { display: none; }
+.ficha__descricao { margin-top: var(--e3); }
+#detalhes > .cotas { margin-top: var(--e4); }
+.ficha__aviso { margin-top: var(--e2); font-size: var(--texto-p); color: var(--grafite-suave); }
+#pedir { margin-top: var(--e3); }
+.ficha__saida { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e3); }
+.corte { margin-top: var(--e5); }
+.corte h2 { font-size: var(--titulo-m); }
+.corte > p { margin: var(--e1) 0 var(--e3); }
+.pecas--papel :is(.pecas__linha, .pecas__cor) { border-color: var(--linha); }
+.pecas--papel button.pecas__linha:hover { background: var(--verde-claro); }
+.pecas--papel .pecas__linha[aria-pressed="true"], .pecas--papel .pecas__linha[aria-pressed="true"]:hover { background: var(--verde); color: var(--papel); }
+.ficha[data-estado="erro"] .ficha__palco { display: none; }
+.ficha[data-estado="erro"] .ficha__texto { max-width: 48rem; padding-block: var(--e6); }
+.projetos--outros { border-top: 1px solid var(--linha); }
+
+@media (max-width: 899px) and (min-height: 560px) {
+  /* No celular o palco encolhe um pouco e acompanha a lista de corte */
+  .ficha:not([data-sem-cena]) .ficha__palco { position: sticky; top: var(--topo); z-index: 5; }
+  .ficha:not([data-sem-cena]) .moldura { height: 46svh; }
+}
+@media (min-width: 900px) {
+  .ficha[data-estado]:not([data-estado="erro"]) { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+  .ficha__palco {
+    position: sticky; top: var(--topo);
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; height: calc(100svh - var(--topo)); min-height: 420px;
+  }
+  .ficha__palco .moldura { height: 100%; min-height: 0; }
+  .ficha__palco .deslizante { padding-bottom: var(--e2); }
+  .ficha__texto { padding: var(--e5) var(--margem) var(--e6) clamp(2rem, 4vw, 4rem); }
+}
+
+/* --- Rodapé ------------------------------------------------------------------- */
+
+.rodape {
+  display: grid; gap: var(--e4); padding: var(--e5) var(--margem) var(--e4);
+  background: var(--verde-fundo); color: var(--papel);
+}
+.rodape__nome { font-size: var(--titulo-m); font-weight: 640; font-stretch: 118%; line-height: 1.1; letter-spacing: -0.02em; }
+.rodape__nome + p { margin-top: var(--e1); color: var(--verde-claro); }
+.rodape nav, .rodape__contatos { display: grid; justify-items: start; align-content: start; }
+.rodape a { padding: 0.55rem 0; text-decoration: none; overflow-wrap: anywhere; }
+.rodape a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
+@media (min-width: 700px) {
+  .rodape { grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); }
+}
+.sem-script { padding: var(--e3) var(--margem); }
+
+/* Telas muito largas: as margens crescem e o conteúdo não se espalha demais */
+@media (min-width: 1600px) {
+  :root { --margem: max(4rem, calc((100vw - 1560px) / 2)); }
+}

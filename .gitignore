@@ -1,6 +1,3 @@
-target/
-dados/
 .idea/
 .vscode/
-*.iml
 *.log

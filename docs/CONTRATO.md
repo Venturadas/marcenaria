@@ -4,9 +4,10 @@ Site INSTITUCIONAL completo e tecnológico que um marceneiro compra para mostrar
 SEM banco de dados, SEM login, SEM painel. O conteúdo mora em arquivos JSON que o dono edita.
 Marca de exemplo: "Veio Marcenaria" (fictícia).
 
-Stack: Java 21 + Spring Boot 3 (só starter-web), HTML/CSS/JS puros (módulos ES, sem build),
-three.js local em `/vendor/three/three.module.js`. Nada carregado de CDN.
-Conteúdo: src/main/resources/conteudo/projetos.json e marcenaria.json.
+Site 100% ESTÁTICO: HTML/CSS/JS puros (módulos ES, sem build), sem back-end. three.js local em
+`/vendor/three/three.module.js`. Nada carregado de CDN. A raiz do site é a pasta `site/`.
+Conteúdo: site/conteudo/projetos.json (lista) e site/conteudo/marcenaria.json, lidos com fetch.
+Use caminhos RELATIVOS em tudo, para funcionar também em subpasta (ex.: GitHub Pages).
 
 ## Coordenadas das peças
 Milímetros. Origem no canto INFERIOR ESQUERDO da FRENTE do móvel.
@@ -41,27 +42,19 @@ Opcionais da peça: "prateleiras" (inteiro, para CAIXA) e "detalhe": FORNO | GEL
 "medidasEstimadas": boolean no projeto → a página avisa "Medidas aproximadas, tiradas da foto".
 Peças cobrem no máximo 60 itens por projeto. `cor` pinta as faces que a foto não enxerga.
 
-## API
-Público
-- GET /api/projetos?comodo=X → lista de projetos publicados (JSON completo, destaque primeiro)
-- GET /api/projetos/{slug} → projeto (404 se não publicado)
-- GET /api/marcenaria → { nome, cidade, whatsapp, email, instagram, sobre }
-Erros: { "mensagem": "..." } em português. Não existe nenhuma rota de escrita.
-
-## Motor 3D — /js/cena3d/cena.js
+## Motor 3D — js/cena3d/cena.js
 export function criarCena(canvas, projeto, opcoes = {}) → Promise<Cena>
  opcoes: { aoSelecionar(peca|null), aoMudarRotulos }
  Cena: definirProgresso(p)  // 0 = foto real; 0.25 = móvel solto da foto; 0.6 = girado; 1 = peças separadas com medidas
        selecionar(pecaId|null), redimensionar(), destruir()
        permitirGiro(bool)   // arrastar para girar, sem bloquear rolagem vertical no toque
 Sem WebGL a Promise rejeita e a página mostra a foto normal + tabela de peças.
-Outro módulo puro: /js/cena3d/calibracao.js export calcularCamera({cantos, medidas, foto}) (sem DOM).
+Outro módulo puro: js/cena3d/calibracao.js export calcularCamera({cantos, medidas, foto}) (sem DOM).
 
 ## Divisão de arquivos (cada agente só edita os seus)
-- Back-end: pom.xml, src/main/java/**, src/main/resources/*.properties|*.json, src/test/**
-- Motor 3D: static/js/cena3d/**
-- Vitrine: static/index.html, static/projeto.html, static/css/site.css, static/js/site/**
-- Coordenação: docs/, css/base.css, static/imagens/, README, git (ninguém mais faz commit)
+- Motor 3D: sitejs/cena3d/**
+- Vitrine: site/index.html, site/projeto.html, site/css/site.css, site/js/site/**
+- Coordenação: docs/, css/base.css, site/imagens/, README, git (ninguém mais faz commit)
 
 ## Design
 Tokens em css/base.css (ler antes). Amarelo --trena só para medidas e foco. O palco 3D é o único
