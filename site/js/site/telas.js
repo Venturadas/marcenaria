@@ -113,7 +113,7 @@ function abrir(nova, { gravar = true, rolagem = 0, animar = true } = {}) {
 /* Arrastar com o dedo. O CSS (touch-action: pan-y) deixa a rolagem vertical com o
    navegador; aqui chega só o movimento de lado. */
 function ligarDedo(area) {
-  const OCUPADOS = "input, textarea, select, .pecas--fita, .moldura--3d:not(.moldura--parada)";
+  const OCUPADOS = "input, textarea, select, .ideias__palco.pronto";
   let toque = null, arrasto = null;
 
   area.addEventListener("pointerdown", (e) => {

@@ -31,7 +31,8 @@ export class Enquadramento {
     // A foto cobre a tela se perder pouco (até 22%); senão aparece inteira.
     const cobre = Math.max(largura / this.foto.largura, altura / this.foto.altura);
     const cabe = Math.min(largura / this.foto.largura, altura / this.foto.altura);
-    this.tangenteFoto = altura / 2 / (this.focal * (cabe / cobre > 0.78 ? cobre : cabe));
+    // Inteira, ela ocupa 90%: sobra espaço para a borda do papel, que era cortada.
+    this.tangenteFoto = altura / 2 / (this.focal * (cabe / cobre > 0.78 ? cobre : cabe * 0.9));
   }
 
   /** poses: [{ quando, emVolta, deCima (graus), lente (graus), cantos, folga (fração) }].

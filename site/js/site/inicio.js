@@ -4,9 +4,9 @@ import { buscarProjetos } from "./api.js";
 import { desenharComodos, ligarComodos } from "./comodos.js";
 import { criar, porId } from "./dom.js";
 import { preencherMarcenaria } from "./marcenaria.js";
+import { ligarIdeias } from "./ideias.js";
 import { ligarNumero } from "./numero.js";
 import { ligarOrcamento } from "./orcamento.js";
-import { abrirPalco, esconderPalco } from "./palco-inicio.js";
 import { criarFiltro, mostrarProjetos } from "./projetos.js";
 import { ligarTelas } from "./telas.js";
 
@@ -21,14 +21,12 @@ async function iniciarProjetos() {
   try {
     projetos = await buscarProjetos();
   } catch {
-    esconderPalco();
     recado("Os projetos não carregaram.");
     porId("tentar").hidden = false;
     return;
   }
 
   if (!projetos.length) {
-    esconderPalco();
     recado("Fotos em breve.");
     return;
   }
@@ -40,13 +38,13 @@ async function iniciarProjetos() {
     porId("aviso-filtro").textContent = escolhidos.length === 1 ? "1 projeto" : `${escolhidos.length} projetos`;
   });
   ligarComodos(porId("casa"), projetos, filtrar);
-  abrirPalco(projetos[0]); // o destaque já vem primeiro
 }
 
 porId("tentar").addEventListener("click", () => location.reload());
 ligarTelas();
 const salaPronta = abrirSala();
 desenharComodos(porId("casa"));
+ligarIdeias();
 const [marca] = await Promise.all([preencherMarcenaria(), iniciarProjetos()]);
 ligarNumero(marca); // antes do orçamento, que precisa saber para onde enviar
 ligarOrcamento(marca);

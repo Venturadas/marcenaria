@@ -92,7 +92,7 @@ ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
 .secao { padding: clamp(3.5rem, 8vw, 7rem) var(--margem); }
 .secao--areia { background: var(--areia); }
 .secao__cabeca { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e1) var(--e3); margin-bottom: clamp(1.75rem, 4vw, 3.25rem); }
-.secao__cabeca h2, .orcamento h2, .dentro h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 4rem); }
+.secao__cabeca h2, .orcamento h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 4rem); }
 .secao__cabeca p { color: var(--grafite-suave); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); }
 .secao__cabeca > a { margin-left: auto; padding: 0.5rem 0; font-weight: 600; text-underline-offset: 0.3em; }
 
@@ -206,50 +206,50 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 .pecas__linha[aria-pressed="true"] .pecas__medida { font-weight: 700; }
 .pecas__linha:focus-visible { outline-offset: -3px; box-shadow: none; }
 
-/* --- 3. Por dentro: o palco 3D -------------------------------------------------- */
+/* --- 3. Ideias: ambientes de exemplo em 3D --------------------------------------- */
 
-/* Título, 3D e botões cabem juntos numa tela; a fita de peças vem logo abaixo */
-.dentro { padding: 5.5rem 0 var(--e4); background: var(--cafe); color: var(--papel); }
-.dentro h2 { padding: 0 var(--margem) var(--e2); font-size: clamp(1.7rem, 1.2rem + 1.7vw, 2.6rem); }
-.dentro .moldura { height: clamp(18rem, 100svh - 17rem, 56rem); }
-@media (max-width: 859px) {
-  .dentro { padding-top: 5rem; }
-  .dentro .moldura { height: clamp(15rem, min(123vw, 100svh - 16rem), 48rem); }
+/* Celular: o 3D em cima e as escolhas embaixo, tudo numa tela só */
+.ideias { display: grid; grid-template-rows: minmax(15rem, 1fr) auto; padding-bottom: calc(var(--barra) + var(--e1)); }
+.ideias__palco { position: relative; overflow: hidden; background: #d9cbb6; }
+.ideias__imagem, .ideias__tela { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ideias__imagem { object-fit: cover; }
+.ideias__tela { opacity: 0; transition: opacity 0.35s; touch-action: pan-y; }
+.ideias__palco.pronto .ideias__tela { opacity: 1; }
+.ideias__dica {
+  position: absolute; left: 50%; bottom: 0.75rem; translate: -50%; padding: 0.45rem 0.9rem; border-radius: 99px;
+  background: rgb(250 246 239 / 0.88); font-size: var(--texto-p); white-space: nowrap; pointer-events: none;
 }
-/* Tela deitada: título e botões numa coluna, móvel no resto. Empilhado, sobrava uma
-   faixa baixa demais para ele. */
+.ideias__painel { display: grid; gap: 0.75rem; padding: var(--e2) var(--margem) 0; }
+.ideias h2 { font-size: clamp(1.5rem, 1.2rem + 1.7vw, 2.6rem); line-height: 1.05; }
+.ideias__opcoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e1); }
+.ideias__opcoes button { display: grid; align-content: start; gap: 0.3rem; padding: 0; border: 0; background: none; color: inherit; font-size: 0.8125rem; line-height: 1.2; cursor: pointer; }
+.ideias__opcoes img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 3px solid transparent; background: var(--linho); }
+.ideias__opcoes button[aria-pressed="true"] { font-weight: 680; }
+.ideias__opcoes button[aria-pressed="true"] img { border-color: var(--nogueira); }
+.ideias__ajustes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e1); }
+.ideias__ajustes .botao { min-width: 8.2rem; } /* o texto troca e o botão não pula */
+.cores { display: flex; margin-left: -6px; }
+.cores button { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.cores__amostra { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--linha); }
+.cores button[aria-pressed="true"] .cores__amostra { outline: 2px solid var(--grafite); outline-offset: 3px; }
+
+/* Tela larga: escolhas à esquerda, ambiente ocupando o resto até a borda */
 @media (min-width: 860px), (max-height: 540px) and (orientation: landscape) {
-  .dentro {
-    display: grid; align-content: start; grid-template: auto auto auto / clamp(10.5rem, 23vw, 19rem) minmax(0, 1fr);
-    column-gap: clamp(1rem, 3vw, 3rem); padding-top: 5rem;
-  }
-  .dentro h2 { align-self: end; padding: 0 0 var(--e3) var(--margem); margin-right: -1rem; line-height: 1.05; }
-  .dentro .vistas { align-self: start; justify-items: stretch; padding: 0 0 0 var(--margem); }
-  .dentro .vistas .botao { padding-inline: 0.75rem; font-size: clamp(1rem, 1.3vw, 1.15rem); }
-  .dentro .vistas__grupo { flex-direction: column; border-radius: 1.9rem; }
-  .dentro .moldura { grid-area: 1 / 2 / 3 / 3; height: clamp(16rem, 100svh - 10.5rem, 56rem); }
-  .dentro__pecas { grid-column: 1 / -1; padding-top: var(--e2); }
+  .ideias { grid-template: minmax(100svh, auto) / clamp(17rem, 30vw, 27rem) minmax(0, 1fr); padding-bottom: 0; }
+  .ideias__palco { grid-area: 1 / 2; max-height: 100svh; }
+  .ideias__painel { grid-area: 1 / 1; align-content: center; gap: var(--e2); padding: 5rem clamp(1rem, 2.5vw, 2.5rem) var(--e3) var(--margem); }
+  .ideias__opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e2) var(--e1); font-size: var(--texto-p); }
+  .ideias__dica { bottom: 1.5rem; }
 }
-/* O lugar da fita fica reservado: ela aparece sem empurrar a página */
-.dentro__pecas {
-  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--e2); padding: 0 var(--margem);
-  opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0.4s;
+@media (max-height: 640px) and (orientation: landscape) {
+  .ideias__painel { gap: 0.6rem; padding-top: 4.6rem; }
+  .ideias__opcoes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+  .ideias__opcoes button { font-size: 0.72rem; }
 }
-.dentro__pecas.visivel { opacity: 1; visibility: visible; }
-.dentro__pecas .pecas { width: 100%; }
-
-/* Peças numa fita que corre para o lado. Uma lista rolando para baixo dentro do
-   palco prenderia o dedo de quem só quer descer a página. */
-.pecas--fita .pecas__legenda { display: none; }
-.pecas--fita .pecas__lista {
-  display: flex; gap: var(--e1); padding: 4px;
-  scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain;
+@media (max-height: 540px) and (max-width: 859px) {
+  .ideias__painel { padding-bottom: calc(var(--barra) + var(--e1)); }
+  .ideias__dica { bottom: var(--barra); } /* acima do menu */
 }
-.pecas--fita li { flex: none; width: 13rem; scroll-snap-align: start; }
-.pecas--fita .pecas__linha { grid-template-columns: 14px minmax(0, 1fr); height: 100%; border: 1px solid var(--linha-clara); border-radius: var(--raio); }
-.pecas--fita .pecas__nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pecas--fita .pecas__material { display: none; }
-.pecas--fita .pecas__medida { grid-column: 2; grid-row: 2; }
 
 /* --- 4. Ambientes ---------------------------------------------------------------- */
 
@@ -435,8 +435,8 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 
 @media (max-width: 859px) and (min-height: 560px) {
   /* No celular o palco encolhe um pouco e acompanha a lista de corte */
-  .ficha:not([data-sem-cena]) .ficha__palco { position: sticky; top: 0; z-index: 5; }
-  .ficha:not([data-sem-cena]) .moldura { height: 40svh; }
+  .ficha:not([data-sem-cena]) .ficha__palco { position: sticky; top: -3.75rem; z-index: 5; } /* ao rolar, some o vão do nome */
+  .ficha:not([data-sem-cena]) .moldura { height: 44svh; }
 }
 @media (min-width: 860px) {
   .ficha[data-estado]:not([data-estado="erro"]) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(24rem, 32vw, 32rem); align-items: start; }

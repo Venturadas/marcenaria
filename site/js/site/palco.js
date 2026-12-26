@@ -17,13 +17,15 @@ function mostrarFoto(img, projeto) {
 }
 
 /* Mesma regra do motor 3D (cena3d/enquadramento.js): a foto cobre o palco quando
-   perde até 22%; se perderia mais, aparece inteira. Sem isso, a troca da foto pelo
+   perde até 22%; se perderia mais, aparece inteira, com um respiro em volta. Sem isso, a troca da foto pelo
    3D daria um salto. */
 function enquadrarFoto(img, moldura, { largura, altura }) {
   new ResizeObserver(() => {
     const x = moldura.clientWidth / largura;
     const y = moldura.clientHeight / altura;
-    img.style.objectFit = Math.min(x, y) / Math.max(x, y) > 0.78 ? "cover" : "contain";
+    const cobre = Math.min(x, y) / Math.max(x, y) > 0.78;
+    img.style.objectFit = cobre ? "cover" : "contain";
+    img.style.transform = cobre ? "" : "scale(0.9)";
   }).observe(moldura);
 }
 

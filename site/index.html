@@ -9,6 +9,8 @@
   <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <!-- O motor 3D já vem baixando, mas dá a vez à imagem e às letras -->
   <link rel="modulepreload" href="js/cena3d/sala.js" fetchpriority="low">
+  <link rel="modulepreload" href="js/cena3d/oficina.js" fetchpriority="low">
+  <link rel="modulepreload" href="js/cena3d/acabamento.js" fetchpriority="low">
   <link rel="modulepreload" href="js/cena3d/materiais.js" fetchpriority="low">
   <link rel="modulepreload" href="vendor/three/three.module.js" fetchpriority="low">
   <link rel="modulepreload" href="vendor/three/three.core.js" fetchpriority="low">
@@ -27,7 +29,7 @@
       <span class="menu__marcador" hidden></span>
       <a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a>
       <a href="#projetos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 14l5-4 4 4 3-2 4 3"/></svg><span>Projetos</span></a>
-      <a href="#dentro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Por dentro</span></a>
+      <a href="#ideias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17h6M10 20h4M12 4a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.2h6c0-.4.2-.9.6-1.2A6 6 0 0 0 12 4z"/></svg><span>Ideias</span></a>
       <a href="#etapas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v8H4zM8 8v4M12 8v5M16 8v4"/></svg><span>Etapas</span></a>
       <a href="#orcamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Pedir orçamento</span></a>
     </nav>
@@ -89,18 +91,21 @@
     </section>
     </div>
 
-    <!-- 3. POR DENTRO: "Visualizar projeto" tira o móvel da foto e o separa em peças.
-         Os botões são criados em js/site/vistas.js. -->
-    <section class="tela dentro" id="dentro" aria-labelledby="titulo-dentro">
-      <h2 id="titulo-dentro">Por dentro do móvel</h2>
-      <div class="moldura" id="moldura">
-        <img class="moldura__foto" id="foto" alt="">
-        <canvas class="moldura__tela" id="tela" aria-hidden="true"></canvas>
+    <!-- 3. IDEIAS: móveis de exemplo em 3D. As opções são criadas em js/site/ideias.js -->
+    <section class="tela ideias" id="ideias" aria-labelledby="titulo-ideias">
+      <div class="ideias__palco" id="ideias-palco">
+        <img class="ideias__imagem" id="ideias-imagem" alt="">
+        <canvas class="ideias__tela" id="ideias-tela" aria-hidden="true"></canvas>
+        <p class="ideias__dica" id="ideias-dica" hidden>Toque para abrir, arraste para girar</p>
       </div>
-      <div class="vistas" id="vistas"></div>
-      <div class="dentro__pecas" id="fita">
-        <div class="pecas pecas--fita" id="pecas" role="region" aria-label="Peças do móvel"></div>
-        <a class="botao botao--contorno" id="ver-projeto" href="#projetos">Abrir o projeto completo</a>
+      <div class="ideias__painel">
+        <h2 id="titulo-ideias">Ideias de projetos</h2>
+        <div class="ideias__opcoes" id="ideias-opcoes" role="group" aria-label="Escolha uma ideia"></div>
+        <div class="ideias__ajustes" id="ideias-ajustes" hidden>
+          <div class="cores" id="ideias-cores" role="group" aria-label="Cor das portas"></div>
+          <button class="botao botao--contorno" id="ideias-abrir" type="button">Abrir tudo</button>
+        </div>
+        <a class="botao" id="ideias-pedir" href="#orcamento">Quero algo assim</a>
       </div>
     </section>
 
@@ -190,7 +195,7 @@
     <p class="rodape__nome" data-marca="nome">Sua Marcenaria</p>
     <nav aria-label="Rodapé">
       <a href="#projetos">Projetos</a>
-      <a href="#dentro">Por dentro</a>
+      <a href="#ideias">Ideias</a>
       <a href="#etapas">Etapas</a>
       <a href="#orcamento">Orçamento</a>
     </nav>

@@ -35,8 +35,8 @@ import { Cotas, formatarMm, tracarCota } from "./cotas.js";
 const PAPEL_APAGADO = new THREE.Color().setRGB(0.84, 0.88, 0.86, THREE.LinearSRGBColorSpace);
 const FOTO_MAX = 3072;         // lado maior da textura
 const LIMIAR_ARRASTO = 7;      // px: menos que isso é clique
-const LIMITE_GIRO = { x: 0.6, y: 0.3 }; // radianos; mais que isso mostraria as costas da folha
-const ESPERA_DO_REPOUSO = 160; // ms parado antes do quadro caprichado
+const LIMITE_GIRO = { x: 0.95, y: 0.42 }; // radianos; mais que isso mostraria as costas da folha
+const EMBALO = 260;            // ms de movimento que o giro ainda anda depois de solto
 const RESPIRO = 1.1;           // metros entre a folha e o móvel antes de ele pousar
 
 /** opcoes: aoSelecionar(peca|null), aoMudarRotulos([{chave, texto}]). */
@@ -92,7 +92,8 @@ class Cena {
   #selecionada = null; #ultimaSelecionada = null; #destaque = 0;
   #quadroPedido = 0; #ultimoTempo = 0; #emMovimento = false; #pronta = false; 
   #giroPermitido = false; #rotulosAntes = "";
-  #descanso = 0; #lugarDasPecas = "";
+  #lugarDasPecas = "";
+  #naMao = false; #visivel = true; #folego = 0; #relogio = 0; // balanço quando ninguém mexe
   #ouvintes = new AbortController();
 
   constructor(canvas, renderizador, projeto, imagem, opcoes) {
@@ -112,7 +113,7 @@ class Cena {
     this.#montarPecas();
     this.#iluminar();
 
-    this.acabamento = new Acabamento(renderizador, this.cena, this.quadro.camera);
+    this.acabamento = new Acabamento(renderizador);
     this.sol.shadow.mapSize.setScalar(this.acabamento.sombra);
     this.fundo = criarFundo(this.comuns.uCorPalco.value);
 
@@ -265,6 +266,9 @@ class Cena {
 
   /* ---------- API pública ---------- */
 
+  /** Volta o móvel de frente, macio. Usado ao trocar de vista. */
+  endireitar() { this.#arrastoAlvo = { x: 0, y: 0 }; this.#pedirQuadro(); }
+
   definirProgresso(p) {
     this.#alvo = Math.min(Math.max(Number(p) || 0, 0), 1);
     this.#pedirQuadro();
@@ -355,9 +359,9 @@ class Cena {
   destruir() {
     this.#pronta = false;
     cancelAnimationFrame(this.#quadroPedido);
-    clearTimeout(this.#descanso);
     this.#ouvintes.abort();
     this.observador.disconnect();
+    this.vigia.disconnect();
     for (const { grupo } of this.pecas) {
       for (const m of grupo.children) { m.geometry.dispose(); m.material.dispose(); }
     }
@@ -375,7 +379,8 @@ class Cena {
   }
 
   /* ---------- Animação ----------
-     Só há quadro novo quando algo ainda está se movendo. Parado, custo zero. */
+     Só há quadro novo quando algo está se movendo e à vista. Na foto ou fora da tela,
+     custo zero. */
 
   #pedirQuadro() {
     if (!this.#pronta || this.#quadroPedido) return;
@@ -388,7 +393,7 @@ class Cena {
     const dt = Math.min(intervalo / 1000, 0.05);
     this.#ultimoTempo = agora;
     // Aproxima uma fração da distância que falta; o resultado independe da
-    // velocidade da tela (60 ou 120 quadros por segundo).
+    // velocidade da tela (30, 60 ou 120 quadros por segundo).
     const direto = this.movimentoReduzido.matches;
     const seguir = (atual, alvo, tempo) => {
       const v = direto ? alvo : alvo + (atual - alvo) * Math.exp(-dt / tempo);
@@ -397,28 +402,22 @@ class Cena {
     const alvoDestaque = this.#selecionada ? 1 : 0;
     this.#p = seguir(this.#p, this.#alvo, 0.11);
     const giroAlvo = this.#arrastoAlvo;
-    this.#arrasto.x = seguir(this.#arrasto.x, giroAlvo.x, 0.1);
-    this.#arrasto.y = seguir(this.#arrasto.y, giroAlvo.y, 0.1);
+    // Solto, o giro continua e para macio; na mão, acompanha o dedo de perto
+    const peso = this.#naMao ? 0.05 : 0.28;
+    this.#arrasto.x = seguir(this.#arrasto.x, giroAlvo.x, peso);
+    this.#arrasto.y = seguir(this.#arrasto.y, giroAlvo.y, peso);
     this.#destaque = seguir(this.#destaque, alvoDestaque, 0.09);
-    // Só vale medir quadros emendados; o intervalo após uma pausa não diz nada.
-    if (this.#emMovimento) this.acabamento.medir(intervalo);
-    this.#trocarQualidade(false);
+
+    // Balanço: fora da foto, o móvel nunca fica duro. Some enquanto a mão está nele.
+    const balanca = !direto && this.#visivel && this.#alvo > 0.4;
+    this.#folego = seguir(this.#folego, balanca && !this.#naMao && !this.#selecionada ? 1 : 0, 0.6);
+    this.#relogio += dt;
+
+    if (this.#emMovimento && this.acabamento.medir(intervalo)) this.acabamento.aplicarTamanho(this.largura, this.altura);
     this.#desenhar();
-    this.#emMovimento = this.#p !== this.#alvo || this.#destaque !== alvoDestaque ||
+    this.#emMovimento = balanca || this.#folego > 0 || this.#p !== this.#alvo || this.#destaque !== alvoDestaque ||
       this.#arrasto.x !== giroAlvo.x || this.#arrasto.y !== giroAlvo.y;
     if (this.#emMovimento) this.#pedirQuadro();
-    else this.#descanso = setTimeout(() => {
-      if (!this.#pronta || this.#quadroPedido) return;
-      this.#trocarQualidade(true);
-      this.#desenhar();
-    }, ESPERA_DO_REPOUSO);
-  }
-
-  /* Movimento: leve. Repouso: um quadro só, na melhor qualidade. */
-  #trocarQualidade(repouso) {
-    clearTimeout(this.#descanso);
-    this.acabamento.repouso = repouso;
-    this.acabamento.aplicarTamanho(this.largura, this.altura);
   }
 
   /* Linha do tempo: cada efeito é uma curva de p, com início e fim próprios. */
@@ -447,7 +446,11 @@ class Cena {
     });
     this.#moverPecas(suave(0.31, 0.47, p), limitar(Math.max(0, (p - 0.82) / 0.17), 1));
     const solto = suave(0.35, 0.5, p);
-    this.quadro.posicionar(p, { x: this.#arrasto.x * solto, y: this.#arrasto.y * solto });
+    const balanco = this.#folego * 0.075;
+    this.quadro.posicionar(p, {
+      x: (elastico(this.#arrasto.x, LIMITE_GIRO.x) + Math.sin(this.#relogio * 0.8) * balanco) * solto,
+      y: (elastico(this.#arrasto.y, LIMITE_GIRO.y) + Math.sin(this.#relogio * 0.55) * balanco * 0.4) * solto,
+    });
 
     // Seleção: as outras peças clareiam até quase sumir no papel, ou no palco escuro.
     u.uCorRecuo.value.copy(u.uCorPalco.value).lerp(PAPEL_APAGADO, suave(0.5, 0.62, p));
@@ -458,7 +461,8 @@ class Cena {
       i.uniformes.uRealce.value = escolhida ? forca : 0;
     }
 
-    this.acabamento.desenhar();
+    this.renderizador.clear();
+    this.renderizador.render(this.cena, this.quadro.camera);
     this.#medir(p);
     if (!this.cotas.vazio) this.renderizador.render(this.cotas.cena, this.cotas.camera);
   }
@@ -475,7 +479,8 @@ class Cena {
   /* Posição de uma peça: abrir = quanto a perna do L já girou; separar = quanto ela já
      se destacou. Primeiro o movimento próprio, depois o da perna inteira. */
   #matrizDaPeca(i, abrir, separar) {
-    const t = suave(i.inicio, i.fim, separar);
+    const s = suave(i.inicio, i.fim, separar);
+    const t = s + 1.8 * s * s * (1 - s); // passa um pouquinho do ponto e volta, como peça solta na mão
     const m = new THREE.Matrix4();
     if (i.peca.perna) m.copy(this.#matrizDaPerna(abrir));
     if (t === 0) return m;
@@ -546,7 +551,7 @@ class Cena {
 
     canvas.addEventListener("pointerdown", (e) => {
       if (!e.isPrimary || e.button !== 0) return;
-      inicio = { x: e.clientX, y: e.clientY, giro: { ...this.#arrastoAlvo }, arrastou: false };
+      inicio = { x: e.clientX, y: e.clientY, giro: { ...this.#arrasto }, arrastou: false, rastro: [] };
     }, { signal });
 
     canvas.addEventListener("pointermove", (e) => {
@@ -554,25 +559,29 @@ class Cena {
       const dx = e.clientX - inicio.x, dy = e.clientY - inicio.y;
       if (!inicio.arrastou && Math.hypot(dx, dy) > LIMIAR_ARRASTO) {
         inicio.arrastou = true;
+        this.#naMao = this.#giroPermitido;
         if (this.#giroPermitido) { canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing"; }
       }
       if (!inicio.arrastou || !this.#giroPermitido) return;
-      this.#arrastoAlvo = {
-        x: limitar(inicio.giro.x - dx * 0.006, LIMITE_GIRO.x),
-        // No toque o vertical pertence à rolagem da página.
-        y: e.pointerType === "touch" ? inicio.giro.y : limitar(inicio.giro.y - dy * 0.004, LIMITE_GIRO.y),
-      };
+      // No toque, começar para cima ou para baixo rola a página (o navegador nem nos
+      // avisa). Começou de lado, o dedo gira o móvel para qualquer direção.
+      this.#arrastoAlvo = { x: inicio.giro.x - dx * 0.0075, y: inicio.giro.y - dy * 0.005 };
+      inicio.rastro = [...inicio.rastro.slice(-4), { ...this.#arrastoAlvo, hora: e.timeStamp }];
       this.#pedirQuadro();
     }, { signal });
 
     canvas.addEventListener("pointerup", (e) => {
       const clicou = inicio && !inicio.arrastou;
+      if (inicio?.arrastou) this.#soltar(inicio.rastro, e.timeStamp);
       inicio = null;
       canvas.style.cursor = this.#giroPermitido ? "grab" : "";
       // Antes de o protótipo existir na tela não há peça para escolher.
       if (clicou && this.#p > 0.4) this.selecionar(this.#pecaEm(e)?.id ?? null);
     }, { signal });
-    canvas.addEventListener("pointercancel", () => { inicio = null; }, { signal });
+    canvas.addEventListener("pointercancel", (e) => {
+      if (inicio?.arrastou) this.#soltar([], e.timeStamp);
+      inicio = null;
+    }, { signal });
 
     // Perda de contexto: o navegador pode tomar a placa de vídeo de volta (celular em
     // segundo plano). O three.js reenvia texturas e peças; nós refazemos os mapas.
@@ -588,6 +597,20 @@ class Cena {
       if (canvas.clientWidth !== this.largura || canvas.clientHeight !== this.altura) this.redimensionar();
     });
     this.observador.observe(canvas);
+    this.vigia = new IntersectionObserver(([e]) => { this.#visivel = e.isIntersecting; this.#pedirQuadro(); });
+    this.vigia.observe(canvas);
+  }
+
+  /* Soltou: o giro segue no embalo que a mão deu, sem passar do limite. */
+  #soltar(rastro, hora) {
+    this.#naMao = false;
+    const a = rastro[0], b = rastro.at(-1);
+    const embalo = a && b.hora > a.hora && hora - b.hora < 80 ? EMBALO / (b.hora - a.hora) : 0;
+    for (const eixo of ["x", "y"]) {
+      const destino = this.#arrastoAlvo[eixo] + (embalo ? (b[eixo] - a[eixo]) * embalo : 0);
+      this.#arrastoAlvo[eixo] = limitar(destino, LIMITE_GIRO[eixo]);
+    }
+    this.#pedirQuadro();
   }
 
   #mostrarCursor(e) {
@@ -666,6 +689,9 @@ function escolherArestas(bloco, naTela) {
     return melhor;
   });
 }
+
+/* Vai firme no começo e endurece perto do limite, como um elástico. */
+const elastico = (v, max) => max * Math.tanh(v / max);
 
 const media = (v) => v.reduce((s, n) => s + n, 0) / v.length;
 

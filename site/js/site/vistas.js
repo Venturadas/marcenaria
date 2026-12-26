@@ -10,7 +10,7 @@ const VISTAS = [
   { nome: "Peças", progresso: 1 },
 ];
 const PECAS = VISTAS.length - 1;
-const DURACAO = 5200; // ms para o percurso inteiro; trechos menores levam menos
+const DURACAO = 3800; // ms para o percurso inteiro; trechos menores levam menos
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
 
 /* aoMudarVista recebe o nome da vista escolhida. */
@@ -40,8 +40,9 @@ export function criarVistas(caixa, moldura, { aoMudarVista } = {}) {
     cancelAnimationFrame(quadro);
     botoes.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
     aoMudarVista?.(VISTAS[i].nome);
+    cena.endireitar();
     const origem = progresso, destino = VISTAS[i].progresso;
-    const duracao = calmo.matches ? 0 : Math.max(1100, DURACAO * Math.abs(destino - origem));
+    const duracao = calmo.matches ? 0 : Math.max(1000, DURACAO * Math.abs(destino - origem));
     const inicio = performance.now();
     const passo = (agora) => {
       const t = duracao ? Math.min(1, Math.max(0, (agora - inicio) / duracao)) : 1;

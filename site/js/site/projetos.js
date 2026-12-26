@@ -5,7 +5,7 @@ import { COMODOS, contarPecas, enderecoDoProjeto, metros, pecasDeCorte } from ".
 
 const imagem = (classe, src, alt, medidas = {}) => criar("img", { classe, src, alt, loading: "lazy", decoding: "async", ...medidas });
 
-/* Cubo aberto: o mesmo desenho de "Por dentro" no menu */
+/* Cubo aberto: o móvel por dentro */
 function iconeCubo() {
   const icone = criarSvg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
   icone.append(criarSvg("path", { d: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" }));

@@ -34,6 +34,13 @@ e um link para esse `id` no menu.
 Fotos de projeto em `site/imagens/`: use `.webp` com cerca de 1500 px de largura em `url` e uma cópia
 de 900 px em `cartao`. Foto pesada é o que mais atrasa o site.
 
+## Ideias em 3D
+
+A tela "Ideias" mostra ambientes de exemplo, não projetos entregues. Os botões e as cores ficam em
+`site/js/site/ideias.js`, os móveis em `site/js/cena3d/moveis-ideias.js` e a cena em `site/js/cena3d/ideias.js`.
+Ideia nova: crie a função do móvel, registre em `AMBIENTES`, inclua em `IDEIAS` e salve a imagem
+`site/imagens/ideia-<id>.webp` (800 x 600), que aparece enquanto o 3D carrega.
+
 ## Orçamento com fotos
 
 O site não tem servidor: as fotos vão pelo "compartilhar" do celular, junto com a mensagem, e o visitante escolhe
