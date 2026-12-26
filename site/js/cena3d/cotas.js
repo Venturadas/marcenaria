@@ -1,5 +1,5 @@
 /* ==========================================================================
-   COTAS — as linhas amarelas de medida, com marcas nas pontas como uma trena.
+   COTAS — as linhas caramelo de medida, com marcas nas pontas como uma trena.
 
    As pontas são pontos do espaço 3D, mas o desenho é feito numa segunda camada,
    em pixels da tela. Assim a linha tem sempre a mesma espessura e o texto fica
@@ -7,7 +7,7 @@
    ========================================================================== */
 import * as THREE from "../../vendor/three/three.module.js";
 
-const AMARELO = "#f6c61b", GRAFITE = "#1c2624";
+const CARAMELO = "#d9a066", GRAFITE = "#241a14";
 const ALTURA_ROTULO = 26, AFASTAMENTO = 24, MARCA = 13;
 
 /** Afasta a linha de medida do objeto. Recebe as pontas na borda dele, em pixels, e
@@ -90,7 +90,7 @@ export class Cotas {
       const parte = (cor) => new THREE.Mesh(this.quadrado, new THREE.MeshBasicMaterial({
         color: cor, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
       }));
-      const linhas = [parte("#0b211c"), parte(AMARELO), parte(AMARELO), parte(AMARELO)];
+      const linhas = [parte("#24150c"), parte(CARAMELO), parte(CARAMELO), parte(CARAMELO)];
       const rotulo = parte("#ffffff");
       linhas.concat(rotulo).forEach((o, i) => { o.renderOrder = o === rotulo ? 10 : i; });
       const grupo = new THREE.Group().add(...linhas, rotulo);
@@ -122,7 +122,7 @@ export class Cotas {
   destruir() { this.#limpar(); this.quadrado.dispose(); }
 }
 
-/* Etiqueta amarela com o número, desenhada na densidade da tela. */
+/* Etiqueta caramelo com o número, desenhada na densidade da tela. */
 function pintarRotulo(texto, densidade) {
   const tela = document.createElement("canvas"), c = tela.getContext("2d");
   const fonte = '640 14px "Archivo", system-ui, sans-serif';
@@ -130,7 +130,7 @@ function pintarRotulo(texto, densidade) {
   const l = Math.ceil(c.measureText(texto).width) + 18, h = ALTURA_ROTULO;
   tela.width = Math.round(l * densidade); tela.height = Math.round(h * densidade);
   c.scale(tela.width / l, tela.height / h);
-  c.fillStyle = AMARELO;
+  c.fillStyle = CARAMELO;
   c.beginPath(); c.roundRect(0, 0, l, h, 4); c.fill();
   c.fillStyle = GRAFITE;
   c.font = fonte; c.textAlign = "center"; c.textBaseline = "alphabetic";

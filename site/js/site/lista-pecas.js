@@ -10,7 +10,6 @@ export function criarListaDePecas(caixa, pecas, { interativa, aoEscolher }) {
   let escolhida = null;
 
   const lista = criar("ul", { classe: "pecas__lista" });
-  lista.dataset.lenisPrevent = ""; // com o mouse em cima, a roda move a lista, não a página
   for (const peca of pecas) {
     const cor = criar("span", { classe: "pecas__cor" });
     cor.style.backgroundColor = peca.cor || "";

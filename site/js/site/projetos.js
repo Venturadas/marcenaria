@@ -15,7 +15,7 @@ function foto(projeto) {
     height: projeto.foto.altura,
     src: projeto.foto.url,
   });
-  // A etiqueta imita a ponta da trena: amarelo aqui sempre quer dizer medida
+  // A etiqueta imita a ponta da trena: caramelo aqui sempre quer dizer medida
   const trena = criar("span", { classe: "trena medida", texto: `${metros(projeto.medidas.largura)} de largura` });
   return criar("div", { classe: "projeto__foto", filhos: [img, trena] });
 }

@@ -1,14 +1,13 @@
 /* Página inicial: busca os dados e distribui para cada seção. */
-import { aberturaSemProjeto, abrirComProjeto } from "./abertura.js";
 import { buscarProjetos } from "./api.js";
+import { montarArmario } from "./armario.js";
 import { desenharComodos, ligarComodos } from "./comodos.js";
 import { criar, porId } from "./dom.js";
 import { preencherMarcenaria } from "./marcenaria.js";
 import { ligarMenu } from "./menu.js";
 import { ligarOrcamento } from "./orcamento.js";
-import { montarPrancha } from "./prancha.js";
+import { abrirPalco, esconderPalco } from "./palco-inicio.js";
 import { criarFiltro, mostrarProjetos } from "./projetos.js";
-import { suavizarRolagem } from "./rolagem.js";
 
 function recado(texto) {
   const caixa = porId("lista-projetos");
@@ -21,17 +20,15 @@ async function iniciarProjetos() {
   try {
     projetos = await buscarProjetos();
   } catch {
-    aberturaSemProjeto("Os projetos não carregaram.");
+    esconderPalco();
     recado("Os projetos não carregaram.");
     porId("tentar").hidden = false;
-    montarPrancha(null);
     return;
   }
 
   if (!projetos.length) {
-    aberturaSemProjeto("");
+    esconderPalco();
     recado("Fotos em breve.");
-    montarPrancha(null);
     return;
   }
 
@@ -42,13 +39,12 @@ async function iniciarProjetos() {
     porId("aviso-filtro").textContent = escolhidos.length === 1 ? "1 projeto" : `${escolhidos.length} projetos`;
   });
   ligarComodos(porId("casa"), projetos, filtrar);
-  montarPrancha(projetos[0]);
-  abrirComProjeto(projetos[0]); // o destaque já vem primeiro
+  abrirPalco(projetos[0]); // o destaque já vem primeiro
 }
 
 porId("tentar").addEventListener("click", () => location.reload());
+montarArmario();
 ligarMenu();
-suavizarRolagem();
 desenharComodos(porId("casa"));
 const [marca] = await Promise.all([preencherMarcenaria(), iniciarProjetos()]);
 ligarOrcamento(marca);

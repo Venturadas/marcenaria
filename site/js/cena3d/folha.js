@@ -10,7 +10,7 @@ import { formatarMm } from "./cotas.js";
 import { dobradicaNaDireita } from "./separacao.js";
 import { ANTES_DAS_PECAS, criarSombraDePapel } from "./palco.js";
 
-const GRAFITE = [0.13, 0.2, 0.18], CINZA = [0.5, 0.58, 0.55], AMARELO = [0.965, 0.776, 0.106];
+const GRAFITE = [0.14, 0.10, 0.08], CINZA = [0.58, 0.50, 0.43], CARAMELO = [0.851, 0.627, 0.400];
 
 export class Folha {
   /** d: resultado de diagramar. vistas: peças já projetadas de frente. */
@@ -65,13 +65,13 @@ export class Folha {
         }
         void main() {
           vec2 p = (vUv - 0.5) * uTam, mm = p + uCentro;
-          vec3 cor = vec3(0.945, 0.957, 0.945);
+          vec3 cor = vec3(0.980, 0.965, 0.937);
           vec2 borda = uTam * 0.5 - abs(p) - uMoldura;
           float dentro = step(0.0, min(borda.x, borda.y));
-          cor = mix(cor, vec3(0.70, 0.79, 0.75), dentro * (malha(mm, 0.1) * 0.16 + malha(mm, 0.5) * 0.26));
+          cor = mix(cor, vec3(0.82, 0.74, 0.64), dentro * (malha(mm, 0.1) * 0.16 + malha(mm, 0.5) * 0.26));
           float w = fwidth(p.x) * 0.9 + 0.0015;
           float moldura = (1.0 - smoothstep(w * 0.5, w, abs(min(borda.x, borda.y))));
-          cor = mix(cor, vec3(0.3, 0.38, 0.35), moldura * 0.75);
+          cor = mix(cor, vec3(0.42, 0.33, 0.26), moldura * 0.75);
           // Luz pela inclinação do papel: a curva aparece no claro e escuro.
           vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos)));
           cor *= 0.70 + 0.30 * abs(dot(n, normalize(vec3(-0.25, 0.4, 1.0)))) / 0.905;
@@ -91,7 +91,7 @@ export class Folha {
     this.sombraPapel.position.copy(centro).add(new THREE.Vector3(0.03, -a * 0.02, -0.05));
 
     // Recebe a sombra que o móvel projeta no papel.
-    this.sombraPecas = new THREE.Mesh(new THREE.PlaneGeometry(l, a), new THREE.ShadowMaterial({ color: "#0b211c", opacity: 0, ...ANTES_DAS_PECAS }));
+    this.sombraPecas = new THREE.Mesh(new THREE.PlaneGeometry(l, a), new THREE.ShadowMaterial({ color: "#24150c", opacity: 0, ...ANTES_DAS_PECAS }));
     this.sombraPecas.receiveShadow = true;
     this.sombraPecas.position.copy(centro).setZ(0.001);
     this.sombraPecas.renderOrder = -12;
@@ -182,8 +182,8 @@ export class Folha {
   #cota([x0, y0], [x1, y1], ordem) {
     const emPe = x0 === x1, t = this.d.texto, comp = Math.abs(emPe ? y1 - y0 : x1 - x0), m = t * 0.42;
     this.#linha(x0, y0, x1, y1, { esp: 4, ordem });
-    for (const [x, y] of [[x0, y0], [x1, y1]]) { // marcas amarelas nas pontas, como trena
-      const o = { esp: 15, cor: AMARELO, ordem: [ordem[0], ordem[0] + 0.05] };
+    for (const [x, y] of [[x0, y0], [x1, y1]]) { // marcas nas pontas, como trena
+      const o = { esp: 15, cor: CARAMELO, ordem: [ordem[0], ordem[0] + 0.05] };
       if (emPe) this.#linha(x - m, y, x + m, y, o); else this.#linha(x, y - m, x, y + m, o);
     }
     const texto = formatarMm(comp);
@@ -242,8 +242,8 @@ export class Folha {
     const k = Math.max(0.35, this.d.texto * tamanho * densidade / letra);
     tela.width = Math.ceil(l * k); tela.height = Math.ceil(letra * altura * k);
     c.scale(tela.width / l, tela.height / (letra * altura));
-    if (etiqueta) { c.fillStyle = "#f6c61b"; c.beginPath(); c.roundRect(0, 0, l, letra * altura, letra * 0.18); c.fill(); }
-    c.font = fonte; c.textAlign = "center"; c.fillStyle = suave ? "#53625e" : "#1c2624";
+    if (etiqueta) { c.fillStyle = "#d9a066"; c.beginPath(); c.roundRect(0, 0, l, letra * altura, letra * 0.18); c.fill(); }
+    c.font = fonte; c.textAlign = "center"; c.fillStyle = suave ? "#6b5a4c" : "#241a14";
     c.fillText(texto, l / 2, letra * (altura / 2 + 0.35));
 
     const textura = new THREE.CanvasTexture(tela);

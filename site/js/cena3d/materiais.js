@@ -145,7 +145,7 @@ const FRAGMENTO_FIM = /* glsl */`
   // Fio de luz que acompanha a troca de foto para protótipo. Só nas faces que ele
   // atravessa: numa lateral, toda na mesma posição, acenderia a face inteira.
   float fio = (ponto - uVarredura) * uFaixa.y / 0.012;
-  cor += vec3(0.55, 0.75, 0.68) * exp(-fio * fio) * uSolta * step(abs(vNormalOrigem.x), 0.5);
+  cor += vec3(0.80, 0.62, 0.42) * exp(-fio * fio) * uSolta * step(abs(vNormalOrigem.x), 0.5);
   // Seleção: a escolhida clareia de leve, as outras recuam para o fundo.
   cor = mix(cor, uCorRecuo, uRecuo * 0.8);
   cor += uRealce * 0.06;
@@ -220,7 +220,7 @@ export function criarMaterialDeArestas(comuns) {
       void main() {
         float d = (vX - uFaixa.x) / uFaixa.y - uVarredura; // >0: a troca ainda vai chegar
         float forca = smoothstep(0.42, 0.0, d) * smoothstep(-0.5, -0.1, d);
-        gl_FragColor = vec4(0.80, 0.95, 0.89, forca * uSolta * 0.75);
+        gl_FragColor = vec4(0.98, 0.90, 0.78, forca * uSolta * 0.75);
         if (gl_FragColor.a < 0.004) discard;
       }`,
   });
@@ -238,14 +238,14 @@ export function criarAmbiente(renderizador) {
     objeto.position.set(...posicao);
     sala.add(objeto); sobras.push(g, m);
   };
-  painel("#b7bfba", 0.85, [16, 15, 16], [0, 0, 0]);          // paredes
+  painel("#bfb9b0", 0.85, [16, 15, 16], [0, 0, 0]);          // paredes
   painel("#fffaf0", 6, [7, 0.1, 4], [0, 7.3, 1.5]);          // teto de luz
   painel("#eaf4ff", 2.5, [0.1, 8, 4], [7.7, 0.5, 2]);        // luz fria à direita
   // Atrás de quem olha: janelas estreitas com vãos escuros entre elas. São elas que
   // correm pela laca quando o móvel gira. Descem abaixo do piso porque a câmera olha
   // de cima, e o reflexo numa porta vertical aponta para baixo.
-  painel("#59635f", 0.5, [15.8, 14.8, 0.1], [0, 0, 7.8]);
-  painel("#59635f", 0.5, [0.1, 14.8, 15.8], [-7.8, 0, 0]);
+  painel("#635b52", 0.5, [15.8, 14.8, 0.1], [0, 0, 7.8]);
+  painel("#635b52", 0.5, [0.1, 14.8, 15.8], [-7.8, 0, 0]);
   for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) {
     const largura = i % 3 === 1 ? 0.85 : 0.5, y = -5.6 + j * 3.4;
     painel("#fffcf8", 3.2, [largura, 2.9, 0.1], [-5.95 + i * 1.7, y, 7.7]);

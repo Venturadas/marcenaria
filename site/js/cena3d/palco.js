@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PALCO — o fundo verde e a foto impressa em papel, de onde o móvel sai.
+   PALCO — o fundo marrom e a foto impressa em papel, de onde o móvel sai.
    ========================================================================== */
 import * as THREE from "../../vendor/three/three.module.js";
 
@@ -22,7 +22,7 @@ export function criarFundo(corPalco) {
         float foco = exp(-dot(q, q) * 1.6) * smoothstep(1.0, 0.7, max(abs(vTela.x), abs(vTela.y)));
         // Grão mínimo: sem ele o degradê escuro mostra faixas.
         float grao = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-        gl_FragColor = vec4(uCor + (vec3(0.075, 0.125, 0.105) * foco + grao / 255.0) * uLuz, 1.0);
+        gl_FragColor = vec4(uCor + (vec3(0.135, 0.100, 0.072) * foco + grao / 255.0) * uLuz, 1.0);
       }`,
   }));
   malha.frustumCulled = false;
@@ -77,7 +77,7 @@ export class FotoImpressa {
           vec2 fora = max(-uv, uv - 1.0) / (uProporcao - 1.0) * 2.0; // 0 na foto, 1 no fim da borda
           float d = max(fora.x, fora.y);
           if (d > uMargem) discard;
-          vec3 cor = vec3(0.965, 0.97, 0.96);
+          vec3 cor = vec3(0.980, 0.965, 0.937);
           if (d <= 0.0) {
             cor = texture2D(uFoto, uv).rgb;
             if (uEsmaecer > 0.0) {
@@ -88,7 +88,7 @@ export class FotoImpressa {
                 movel += step(texture2D(uProfundidade, q).r, 0.99999) / 9.0;
               }
               float cinza = dot(cor, vec3(0.3, 0.59, 0.11));
-              cor = mix(cor, mix(vec3(0.90, 0.92, 0.90), vec3(cinza), 0.16), movel * uEsmaecer);
+              cor = mix(cor, mix(vec3(0.93, 0.90, 0.85), vec3(cinza), 0.16), movel * uEsmaecer);
             }
           }
           gl_FragColor = vec4(cor, 1.0);

@@ -2,7 +2,7 @@
 
 Site INSTITUCIONAL completo e tecnológico que um marceneiro compra para mostrar os próprios projetos.
 SEM banco de dados, SEM login, SEM painel. O conteúdo mora em arquivos JSON que o dono edita.
-Marca de exemplo: "Veio Marcenaria" (fictícia).
+Marca de exemplo: "Sua Marcenaria" (troque em site/conteudo/marcenaria.json).
 
 Site 100% ESTÁTICO: HTML/CSS/JS puros (módulos ES, sem build), sem back-end. three.js local em
 `/vendor/three/three.module.js`. Nada carregado de CDN. A raiz do site é a pasta `site/`.
@@ -67,7 +67,7 @@ Outro módulo puro: js/cena3d/calibracao.js export calcularCamera({cantos, medid
 - Coordenação: docs/, css/base.css, site/imagens/, README, git (ninguém mais faz commit)
 
 ## Design
-Tokens em css/base.css (ler antes). Amarelo --trena só para medidas e foco. O palco 3D é o único
+Tokens em css/base.css (ler antes). Paleta 60-30-10: beges, marrons e caramelo (--caramelo só para ação, medidas e foco). O palco 3D é o único
 momento ousado; o resto fica quieto. Proibido: rótulo em CAIXA ALTA acima de títulos, uma palavra
 do título em outra cor, seta "→" em botões, grade de cartões idênticos com sombra, "A · B · C",
 fade-up em toda seção, creme+terracota, fonte mono. Sem depoimentos, números ou prêmios inventados.

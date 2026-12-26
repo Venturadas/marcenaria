@@ -6,8 +6,8 @@ import { porId } from "./dom.js";
 import { contarPecas, linkEmail, linkWhatsapp, lugarEAno, pecasDeCorte } from "./formato.js";
 import { criarListaDePecas } from "./lista-pecas.js";
 import { preencherMarcenaria } from "./marcenaria.js";
-import { ligarMenu } from "./menu.js";
 import { montarPalco } from "./palco.js";
+import { montarPrancha } from "./prancha.js";
 import { mostrarProjetos } from "./projetos.js";
 
 const slug = new URLSearchParams(location.search).get("slug");
@@ -88,7 +88,6 @@ function ligarPedido(marca, projeto) {
 }
 
 porId("tentar").addEventListener("click", () => location.reload());
-ligarMenu();
 
 let projetos = [];
 let projeto = null;
@@ -104,6 +103,7 @@ if (projeto) {
   const pecas = pecasDeCorte(projeto);
   preencherFicha(projeto, pecas);
   montar3D(projeto, pecas);
+  montarPrancha(projeto);
 }
 mostrarOutros(projetos);
 // Depois do título pronto, para a aba ficar "Projeto | Marcenaria"

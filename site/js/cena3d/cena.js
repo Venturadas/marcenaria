@@ -12,7 +12,7 @@
      materiais.js       laca, pedra, metal, a foto projetada e o ambiente de luz
      separacao.js       quanto e quando cada peça anda no final
      enquadramento.js   movimento da câmera
-     palco.js           fundo verde e a foto impressa
+     palco.js           fundo marrom e a foto impressa
      leiaute.js         onde cada coisa fica na folha
      folha.js           o papel, o traço, as cotas gerais e a legenda
      cotas.js           cotas da peça selecionada
@@ -36,11 +36,10 @@ const PAPEL_APAGADO = new THREE.Color().setRGB(0.84, 0.88, 0.86, THREE.LinearSRG
 const FOTO_MAX = 3072;         // lado maior da textura
 const LIMIAR_ARRASTO = 7;      // px: menos que isso é clique
 const LIMITE_GIRO = { x: 0.6, y: 0.3 }; // radianos; mais que isso mostraria as costas da folha
-const PARALAXE = 0.045;        // giro que acompanha o mouse, para se notar o volume
+const ESPERA_DO_REPOUSO = 160; // ms parado antes do quadro caprichado
 const RESPIRO = 1.1;           // metros entre a folha e o móvel antes de ele pousar
 
-/** opcoes: aoSelecionar(peca|null), aoMudarRotulos([{chave, texto}]) e, para testes,
-    qualidade (0, 1 ou 2) para travar o nível em vez de deixar automático. */
+/** opcoes: aoSelecionar(peca|null), aoMudarRotulos([{chave, texto}]). */
 export async function criarCena(canvas, projeto, opcoes = {}) {
   const renderizador = criarRenderizador(canvas); // sem WebGL, falha aqui
   try {
@@ -91,10 +90,10 @@ async function carregarImagem(url, limiteDaPlaca) {
 class Cena {
   #alvo = 0; #p = 0;                         // para onde a rolagem pediu / onde estamos
   #arrastoAlvo = { x: 0, y: 0 }; #arrasto = { x: 0, y: 0 };
-  #mouse = { x: 0, y: 0 };
   #selecionada = null; #ultimaSelecionada = null; #destaque = 0;
   #quadroPedido = 0; #ultimoTempo = 0; #emMovimento = false; #pronta = false; 
   #giroPermitido = false; #rotulosAntes = "";
+  #descanso = 0; #lugarDasPecas = "";
   #ouvintes = new AbortController();
 
   constructor(canvas, renderizador, projeto, imagem, opcoes) {
@@ -114,7 +113,7 @@ class Cena {
     this.#montarPecas();
     this.#iluminar();
 
-    this.acabamento = new Acabamento(renderizador, this.cena, this.quadro.camera, opcoes.qualidade);
+    this.acabamento = new Acabamento(renderizador, this.cena, this.quadro.camera);
     this.sol.shadow.mapSize.setScalar(this.acabamento.sombra);
     this.fundo = criarFundo(this.comuns.uCorPalco.value);
 
@@ -140,7 +139,7 @@ class Cena {
     t.needsUpdate = true;
     this.comuns.uFoto.value = t;
 
-    const cor = new THREE.Color(getComputedStyle(this.canvas).getPropertyValue("--verde-fundo").trim() || "#12332c");
+    const cor = new THREE.Color(getComputedStyle(this.canvas).getPropertyValue("--cafe").trim() || "#2f211a");
     const puro = cor.getRGB({}, THREE.SRGBColorSpace);
     this.comuns.uCorPalco.value.setRGB(puro.r, puro.g, puro.b, THREE.LinearSRGBColorSpace); // guarda como está
   }
@@ -246,6 +245,7 @@ class Cena {
     const antes = visiveis.map((o) => o.visible);
     visiveis.forEach((o) => { o.visible = false; });
     this.pecas.forEach((i) => { i.grupo.matrix.identity(); i.grupo.matrixWorldNeedsUpdate = true; });
+    this.#lugarDasPecas = ""; // as peças saíram do lugar: recoloca no próximo quadro
     this.cena.overrideMaterial = material;
     r.setRenderTarget(alvo);
     r.clear();
@@ -298,13 +298,10 @@ class Cena {
   redimensionar() {
     const l = this.canvas.clientWidth, a = this.canvas.clientHeight;
     if (!l || !a) return;
-    const { densidade } = this.acabamento;
     this.largura = l; this.altura = a;
-    this.renderizador.setPixelRatio(densidade);
-    this.renderizador.setSize(l, a, false);
-    this.acabamento.redimensionar(l, a);
+    this.acabamento.aplicarTamanho(l, a);
     this.quadro.redimensionar(l, a);
-    this.cotas.redimensionar(l, a, densidade);
+    this.cotas.redimensionar(l, a, 2); // rótulos sempre nítidos
     this.#montarFolha();
     // Desenha já: mudar o tamanho apaga o canvas e esperar um quadro piscaria.
     if (this.#pronta) this.#desenhar();
@@ -315,6 +312,7 @@ class Cena {
   #montarFolha() {
     const { projeto, impressa, foto } = this;
     this.destinoPerna = { x: 0, y: 0 };
+    this.#lugarDasPecas = ""; // o lugar da perna muda junto com a folha
     const vista = (i) => {
       const c = blocoDaPeca(i.peca).applyMatrix4(this.#matrizDaPeca(i, 1, 0));
       return { peca: i.peca, x0: c.min.x * 1000, x1: c.max.x * 1000, y0: c.min.y * 1000, y1: c.max.y * 1000 };
@@ -335,7 +333,7 @@ class Cena {
     const pixelsPorMm = Math.min(this.largura / (d.papel.x1 - d.papel.x0), this.altura / (d.papel.y1 - d.papel.y0));
     this.folha = new Folha({
       d, projeto, vistas: this.pecas.map(vista),
-      densidadeTexto: pixelsPorMm * Math.max(2, this.acabamento.densidade),
+      densidadeTexto: pixelsPorMm * 2,
     });
     this.cena.add(this.folha.grupo);
     this.zFolha = this.montado.min.z - 0.012;
@@ -359,6 +357,7 @@ class Cena {
   destruir() {
     this.#pronta = false;
     cancelAnimationFrame(this.#quadroPedido);
+    clearTimeout(this.#descanso);
     this.#ouvintes.abort();
     this.observador.disconnect();
     for (const { grupo } of this.pecas) {
@@ -400,25 +399,29 @@ class Cena {
     };
     const alvoDestaque = this.#selecionada ? 1 : 0;
     this.#p = seguir(this.#p, this.#alvo, 0.11);
-    const giroAlvo = { x: this.#arrastoAlvo.x + this.#mouse.x, y: this.#arrastoAlvo.y + this.#mouse.y };
+    const giroAlvo = this.#arrastoAlvo;
     this.#arrasto.x = seguir(this.#arrasto.x, giroAlvo.x, 0.1);
     this.#arrasto.y = seguir(this.#arrasto.y, giroAlvo.y, 0.1);
     this.#destaque = seguir(this.#destaque, alvoDestaque, 0.09);
-    this.#desenhar();
-
     // Só vale medir quadros emendados; o intervalo após uma pausa não diz nada.
-    if (this.#emMovimento && this.acabamento.medir(intervalo)) this.#baixarQualidade();
+    if (this.#emMovimento) this.acabamento.medir(intervalo);
+    this.#trocarQualidade(false);
+    this.#desenhar();
     this.#emMovimento = this.#p !== this.#alvo || this.#destaque !== alvoDestaque ||
       this.#arrasto.x !== giroAlvo.x || this.#arrasto.y !== giroAlvo.y;
     if (this.#emMovimento) this.#pedirQuadro();
+    else this.#descanso = setTimeout(() => {
+      if (!this.#pronta || this.#quadroPedido) return;
+      this.#trocarQualidade(true);
+      this.#desenhar();
+    }, ESPERA_DO_REPOUSO);
   }
 
-  #baixarQualidade() {
-    this.sol.shadow.mapSize.setScalar(this.acabamento.sombra);
-    this.sol.shadow.map?.dispose();
-    this.sol.shadow.map = null;
-    this.renderizador.shadowMap.needsUpdate = true;
-    this.redimensionar();
+  /* Movimento: leve. Repouso: um quadro só, na melhor qualidade. */
+  #trocarQualidade(repouso) {
+    clearTimeout(this.#descanso);
+    this.acabamento.repouso = repouso;
+    this.acabamento.aplicarTamanho(this.largura, this.altura);
   }
 
   /* Linha do tempo: cada efeito é uma curva de p, com início e fim próprios. */
@@ -499,6 +502,10 @@ class Cena {
   }
 
   #moverPecas(abrir, separar) {
+    // Refazer a sombra custa caro: só quando alguma peça saiu do lugar.
+    const chave = `${abrir}|${separar}`;
+    if (chave === this.#lugarDasPecas) return;
+    this.#lugarDasPecas = chave;
     for (const i of this.pecas) {
       i.grupo.matrix.copy(this.#matrizDaPeca(i, abrir, separar));
       i.grupo.matrixWorldNeedsUpdate = true;
@@ -546,17 +553,7 @@ class Cena {
       inicio = { x: e.clientX, y: e.clientY, giro: { ...this.#arrastoAlvo }, arrastou: false };
     }, { signal });
 
-    canvas.addEventListener("pointerleave", () => { this.#mouse = { x: 0, y: 0 }; this.#pedirQuadro(); }, { signal });
-
     canvas.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "mouse" && !this.movimentoReduzido.matches && this.#p > 0.3) {
-        const q = canvas.getBoundingClientRect();
-        this.#mouse = {
-          x: ((e.clientX - q.left) / q.width - 0.5) * -2 * PARALAXE,
-          y: ((e.clientY - q.top) / q.height - 0.5) * -1.2 * PARALAXE,
-        };
-        this.#pedirQuadro();
-      }
       if (!inicio) { if (e.pointerType === "mouse") this.#mostrarCursor(e); return; }
       const dx = e.clientX - inicio.x, dy = e.clientY - inicio.y;
       if (!inicio.arrastou && Math.hypot(dx, dy) > LIMIAR_ARRASTO) {

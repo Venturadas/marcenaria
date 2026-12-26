@@ -1,8 +1,8 @@
 {
-  "nome": "Veio Marcenaria",
-  "cidade": "Cidade Exemplo, SP",
+  "nome": "Sua Marcenaria",
+  "cidade": "",
   "whatsapp": "",
-  "email": "contato@veiomarcenaria.example",
-  "instagram": "@veio.marcenaria.exemplo",
-  "sobre": "Marca de exemplo. Aqui entra a história da sua oficina, em uma frase."
+  "email": "contato@suamarcenaria.example",
+  "instagram": "",
+  "sobre": ""
 }

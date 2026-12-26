@@ -15,15 +15,18 @@
 }
 
 :root {
-  /* Cores: verde das máquinas de oficina, branco de MDF cru e amarelo de trena */
-  --verde: #1d4b40;          /* superfícies fortes e botões */
-  --verde-fundo: #12332c;    /* palco do 3D */
-  --verde-claro: #d5e0da;    /* faixas e campos discretos */
-  --papel: #f4f7f5;          /* fundo geral */
-  --grafite: #1c2624;        /* texto */
-  --grafite-suave: #53625e;  /* texto secundário */
-  --trena: #f6c61b;          /* SOMENTE medidas e foco: amarelo = informação medida */
-  --erro: #a92f22;
+  /* Regra 60-30-10, em tons de madeira:
+     60% beges claros (fundos), 30% marrons (faixas fortes e texto), 10% caramelo
+     (botões principais e medidas). O caramelo é raro de propósito: ele chama a ação. */
+  --papel: #faf6ef;          /* 60: fundo geral */
+  --areia: #f1e8da;          /* 60: faixas alternadas */
+  --linho: #e4d5bd;          /* 60: madeira clara, portas do desenho */
+  --cafe: #2f211a;           /* 30: palco 3D, menu e rodapé */
+  --nogueira: #6a4a34;       /* 30: traços do desenho e detalhes */
+  --caramelo: #d9a066;       /* 10: botão principal, medidas e foco */
+  --grafite: #241a14;        /* texto */
+  --grafite-suave: #6b5a4c;  /* texto secundário */
+  --erro: #a3301f;
 
   /* Escala de texto fluida: cresce com a tela sem precisar de media query */
   --texto-p: 0.875rem;
@@ -35,7 +38,8 @@
   /* Espaços em múltiplos de 8px */
   --e1: 0.5rem; --e2: 1rem; --e3: 1.5rem; --e4: 2.5rem; --e5: 4rem; --e6: 7rem;
   --margem: clamp(1.25rem, 4vw, 4rem);
-  --raio: 4px;               /* canto levemente quebrado, como fita de borda */
+  --raio: 0.9rem;            /* cantos arredondados */
+  --raio-g: clamp(1.5rem, 2.6vw, 2.5rem); /* blocos grandes */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -71,21 +75,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
   justify-content: center;
   min-height: 48px;          /* alvo confortável para o dedo */
   padding: 0 var(--e3);
-  border: 1px solid var(--verde);
-  border-radius: var(--raio);
-  background: var(--verde);
-  color: var(--papel);
+  border: 1px solid var(--caramelo);
+  border-radius: 99px;
+  background: var(--caramelo);
+  color: var(--grafite);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
-.botao:hover { background: var(--verde-fundo); }
+.botao:hover { background: #cb8f53; }
 .botao:disabled { opacity: 0.55; cursor: not-allowed; }
 .botao--contorno { background: transparent; color: inherit; border-color: currentColor; }
-.botao--contorno:hover { background: rgb(29 75 64 / 0.12); }
+.botao--contorno:hover { background: rgb(106 74 52 / 0.12); }
 
 /* Foco visível para quem navega pelo teclado */
-:focus-visible { outline: 3px solid var(--trena); outline-offset: 3px; box-shadow: 0 0 0 3px var(--grafite); }
+:focus-visible { outline: 3px solid var(--caramelo); outline-offset: 3px; box-shadow: 0 0 0 3px var(--grafite); }
 
 /* Texto só para leitores de tela */
 .so-leitor {

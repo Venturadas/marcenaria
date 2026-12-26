@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projeto de móvel planejado</title>
   <meta name="description" content="Projeto de móvel planejado em 3D, com a foto real, as medidas gerais e a lista de corte de cada peça.">
-  <meta name="theme-color" content="#12332c">
+  <meta name="theme-color" content="#2f211a">
   <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/site.css">
@@ -16,15 +16,13 @@
   <a class="pular" href="#conteudo">Pular para as medidas do projeto</a>
 
   <header class="topo">
-    <a class="topo__nome" href="index.html" data-marca="nome">Marcenaria</a>
-    <button class="topo__abrir" id="abrir-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
-    <nav class="topo__menu" id="menu" aria-label="Principal">
-      <a href="index.html#fazemos">O que fazemos</a>
-      <a href="index.html#processo">Como trabalhamos</a>
-      <a href="index.html#tecnologia">Tecnologia</a>
-      <a href="index.html#projetos">Projetos</a>
-      <a href="index.html#oficina" data-bloco="sobre" hidden>A oficina</a>
-      <a class="topo__orcamento" href="index.html#orcamento">Pedir orçamento</a>
+    <a class="topo__nome" href="index.html" data-marca="nome">Sua Marcenaria</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="index.html#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a>
+      <a href="index.html#projetos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 14l5-4 4 4 3-2 4 3"/></svg><span>Projetos</span></a>
+      <a href="index.html#dentro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Por dentro</span></a>
+      <a href="index.html#etapas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v8H4zM8 8v4M12 8v5M16 8v4"/></svg><span>Etapas</span></a>
+      <a href="index.html#orcamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Orçamento</span></a>
     </nav>
   </header>
 
@@ -63,8 +61,28 @@
       </div>
     </article>
 
-    <section class="projetos projetos--outros" id="outros" aria-labelledby="titulo-outros" hidden>
-      <div class="projetos__cabeca">
+    <!-- Desenhos técnicos gerados com os números do projeto (js/site/prancha.js) -->
+    <section class="secao tecnologia" aria-labelledby="titulo-tecnologia">
+      <div class="secao__cabeca"><h2 id="titulo-tecnologia">Desenho técnico</h2></div>
+      <div class="prancha" id="prancha">
+        <figure class="prancha__corte" data-desenho="corte" hidden>
+          <figcaption>Plano de corte</figcaption>
+          <div class="desenho"></div>
+        </figure>
+        <figure class="prancha__planta" data-desenho="planta" hidden>
+          <figcaption>Planta</figcaption>
+          <div class="desenho"></div>
+        </figure>
+        <figure class="prancha__encaixe" data-desenho="encaixe" hidden>
+          <figcaption>Encaixe da dobradiça</figcaption>
+          <div class="desenho"></div>
+        </figure>
+        <p class="prancha__carimbo" id="carimbo" hidden></p>
+      </div>
+    </section>
+
+    <section class="secao projetos projetos--outros" id="outros" aria-labelledby="titulo-outros" hidden>
+      <div class="secao__cabeca">
         <h2 id="titulo-outros">Outros projetos</h2>
         <a href="index.html#projetos">Ver todos</a>
       </div>
@@ -73,16 +91,12 @@
   </main>
 
   <footer class="rodape">
-    <div class="rodape__marca">
-      <p class="rodape__nome" data-marca="nome">Marcenaria</p>
-      <p>Móveis planejados sob medida<span data-marca="cidade"></span></p>
-    </div>
+    <p class="rodape__nome" data-marca="nome">Sua Marcenaria</p>
     <nav aria-label="Rodapé">
-      <a href="index.html#fazemos">O que fazemos</a>
-      <a href="index.html#processo">Como trabalhamos</a>
-      <a href="index.html#tecnologia">Tecnologia</a>
       <a href="index.html#projetos">Projetos</a>
-      <a href="index.html#orcamento">Pedir orçamento</a>
+      <a href="index.html#dentro">Por dentro</a>
+      <a href="index.html#etapas">Etapas</a>
+      <a href="index.html#orcamento">Orçamento</a>
     </nav>
     <div class="rodape__contatos">
       <a data-marca="whatsapp" target="_blank" rel="noopener" hidden>WhatsApp</a>
