@@ -1,0 +1,98 @@
+/* ==========================================================================
+   BASE VISUAL — carregada em todas as páginas.
+   Aqui ficam só as decisões compartilhadas: cores, fonte, espaços e botões.
+   Mudou a cor da marca? Mude aqui e o site inteiro acompanha.
+   ========================================================================== */
+
+/* Uma única família (Archivo), hospedada no próprio site.
+   Ela é variável também na LARGURA: títulos usam a versão larga, textos a normal. */
+@font-face {
+  font-family: "Archivo";
+  src: url("/fontes/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  /* Cores: verde das máquinas de oficina, branco de MDF cru e amarelo de trena */
+  --verde: #1d4b40;          /* superfícies fortes e botões */
+  --verde-fundo: #12332c;    /* palco do 3D */
+  --verde-claro: #d5e0da;    /* faixas e campos discretos */
+  --papel: #f4f7f5;          /* fundo geral */
+  --grafite: #1c2624;        /* texto */
+  --grafite-suave: #53625e;  /* texto secundário */
+  --trena: #f6c61b;          /* SOMENTE medidas e foco: amarelo = informação medida */
+  --erro: #a92f22;
+
+  /* Escala de texto fluida: cresce com a tela sem precisar de media query */
+  --texto-p: 0.875rem;
+  --texto-m: 1.0625rem;
+  --texto-g: 1.375rem;
+  --titulo-m: clamp(1.6rem, 1.2rem + 1.8vw, 2.6rem);
+  --titulo-g: clamp(2.3rem, 1.4rem + 4.2vw, 5rem);
+
+  /* Espaços em múltiplos de 8px */
+  --e1: 0.5rem; --e2: 1rem; --e3: 1.5rem; --e4: 2.5rem; --e5: 4rem; --e6: 7rem;
+  --margem: clamp(1.25rem, 4vw, 4rem);
+  --raio: 4px;               /* canto levemente quebrado, como fita de borda */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--grafite);
+  font: 400 var(--texto-m)/1.55 "Archivo", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-stretch: 118%;
+  font-weight: 620;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p { margin: 0; max-width: 65ch; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Medidas sempre com algarismos de mesma largura, para alinhar em colunas */
+.medida { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;          /* alvo confortável para o dedo */
+  padding: 0 var(--e3);
+  border: 1px solid var(--verde);
+  border-radius: var(--raio);
+  background: var(--verde);
+  color: var(--papel);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.botao:hover { background: var(--verde-fundo); }
+.botao:disabled { opacity: 0.55; cursor: not-allowed; }
+.botao--contorno { background: transparent; color: inherit; border-color: currentColor; }
+.botao--contorno:hover { background: rgb(29 75 64 / 0.12); }
+
+/* Foco visível para quem navega pelo teclado */
+:focus-visible { outline: 3px solid var(--trena); outline-offset: 3px; box-shadow: 0 0 0 3px var(--grafite); }
+
+/* Texto só para leitores de tela */
+.so-leitor {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

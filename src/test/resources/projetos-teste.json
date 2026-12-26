@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "slug": "sala-comum",
+    "titulo": "Projeto sala-comum",
+    "comodo": "SALA",
+    "descricao": "Teste",
+    "cidade": null,
+    "ano": 2026,
+    "publicado": true,
+    "destaque": false,
+    "medidasEstimadas": true,
+    "foto": {
+      "url": "/imagens/cozinha-l.jpg",
+      "largura": 1206,
+      "altura": 1487,
+      "credito": null
+    },
+    "medidas": {
+      "largura": 3000,
+      "altura": 2400,
+      "profundidade": 600
+    },
+    "cantos": [
+      { "x": -1.5, "y": 0 },
+      { "x": 0.9, "y": 0.1 },
+      { "x": 0.9, "y": 2.5 },
+      { "x": 0.1, "y": 0.9 }
+    ],
+    "pecas": [
+      {
+        "id": 1,
+        "nome": "Forno",
+        "tipo": "ELETRO",
+        "material": null,
+        "cor": "#101010",
+        "x": -10,
+        "y": 0,
+        "z": -600,
+        "largura": 600,
+        "altura": 600,
+        "profundidade": 500,
+        "saida": "ESQUERDA",
+        "detalhe": "FORNO"
+      },
+      {
+        "id": 2,
+        "nome": "Caixa",
+        "tipo": "CAIXA",
+        "material": "MDF 15 mm",
+        "cor": "#ffffff",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "largura": 600,
+        "altura": 700,
+        "profundidade": 580,
+        "prateleiras": 2
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "slug": "cozinha-rascunho",
+    "titulo": "Projeto cozinha-rascunho",
+    "comodo": "COZINHA",
+    "descricao": "Teste",
+    "cidade": null,
+    "ano": 2026,
+    "publicado": false,
+    "destaque": true,
+    "medidasEstimadas": true,
+    "foto": {
+      "url": "/imagens/cozinha-l.jpg",
+      "largura": 1206,
+      "altura": 1487,
+      "credito": null
+    },
+    "medidas": {
+      "largura": 3000,
+      "altura": 2400,
+      "profundidade": 600
+    },
+    "cantos": [
+      { "x": -1.5, "y": 0 },
+      { "x": 0.9, "y": 0.1 },
+      { "x": 0.9, "y": 2.5 },
+      { "x": 0.1, "y": 0.9 }
+    ],
+    "pecas": [
+      {
+        "id": 1,
+        "nome": "Forno",
+        "tipo": "ELETRO",
+        "material": null,
+        "cor": "#101010",
+        "x": -10,
+        "y": 0,
+        "z": -600,
+        "largura": 600,
+        "altura": 600,
+        "profundidade": 500,
+        "saida": "ESQUERDA",
+        "detalhe": "FORNO"
+      },
+      {
+        "id": 2,
+        "nome": "Caixa",
+        "tipo": "CAIXA",
+        "material": "MDF 15 mm",
+        "cor": "#ffffff",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "largura": 600,
+        "altura": 700,
+        "profundidade": 580,
+        "prateleiras": 2
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "slug": "cozinha-destaque",
+    "titulo": "Projeto cozinha-destaque",
+    "comodo": "COZINHA",
+    "descricao": "Teste",
+    "cidade": null,
+    "ano": 2026,
+    "publicado": true,
+    "destaque": true,
+    "medidasEstimadas": true,
+    "foto": {
+      "url": "/imagens/cozinha-l.jpg",
+      "largura": 1206,
+      "altura": 1487,
+      "credito": null
+    },
+    "medidas": {
+      "largura": 3000,
+      "altura": 2400,
+      "profundidade": 600
+    },
+    "cantos": [
+      { "x": -1.5, "y": 0 },
+      { "x": 0.9, "y": 0.1 },
+      { "x": 0.9, "y": 2.5 },
+      { "x": 0.1, "y": 0.9 }
+    ],
+    "pecas": [
+      {
+        "id": 1,
+        "nome": "Forno",
+        "tipo": "ELETRO",
+        "material": null,
+        "cor": "#101010",
+        "x": -10,
+        "y": 0,
+        "z": -600,
+        "largura": 600,
+        "altura": 600,
+        "profundidade": 500,
+        "saida": "ESQUERDA",
+        "detalhe": "FORNO"
+      },
+      {
+        "id": 2,
+        "nome": "Caixa",
+        "tipo": "CAIXA",
+        "material": "MDF 15 mm",
+        "cor": "#ffffff",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "largura": 600,
+        "altura": 700,
+        "profundidade": 580,
+        "prateleiras": 2
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "slug": "cozinha-comum",
+    "titulo": "Projeto cozinha-comum",
+    "comodo": "COZINHA",
+    "descricao": "Teste",
+    "cidade": null,
+    "ano": 2026,
+    "publicado": true,
+    "destaque": false,
+    "medidasEstimadas": true,
+    "foto": {
+      "url": "/imagens/cozinha-l.jpg",
+      "largura": 1206,
+      "altura": 1487,
+      "credito": null
+    },
+    "medidas": {
+      "largura": 3000,
+      "altura": 2400,
+      "profundidade": 600
+    },
+    "cantos": [
+      { "x": -1.5, "y": 0 },
+      { "x": 0.9, "y": 0.1 },
+      { "x": 0.9, "y": 2.5 },
+      { "x": 0.1, "y": 0.9 }
+    ],
+    "pecas": [
+      {
+        "id": 1,
+        "nome": "Forno",
+        "tipo": "ELETRO",
+        "material": null,
+        "cor": "#101010",
+        "x": -10,
+        "y": 0,
+        "z": -600,
+        "largura": 600,
+        "altura": 600,
+        "profundidade": 500,
+        "saida": "ESQUERDA",
+        "detalhe": "FORNO"
+      },
+      {
+        "id": 2,
+        "nome": "Caixa",
+        "tipo": "CAIXA",
+        "material": "MDF 15 mm",
+        "cor": "#ffffff",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "largura": 600,
+        "altura": 700,
+        "profundidade": 580,
+        "prateleiras": 2
+      }
+    ]
+  }
+]
