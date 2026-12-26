@@ -26,7 +26,7 @@ Com cantos + medidas reais, calcula-se a câmera que tirou a foto. A foto é pro
 {
   "id": 1, "slug": "cozinha-x", "titulo": "...", "comodo": "COZINHA", "descricao": "...",
   "cidade": "...", "ano": 2026, "publicado": true, "destaque": true,
-  "foto": { "url": "/imagens/x.jpg", "largura": 1600, "altura": 1067, "credito": "... ou null" },
+  "foto": { "url": "/imagens/x.webp", "cartao": "/imagens/x-cartao.webp" (opcional, menor), "largura": 1600, "altura": 1067, "credito": "... ou null" },
   "previa": "imagens/x-3d.webp" (opcional: folha 3D mostrada no cartão do projeto),
   "medidas": { "largura": 3000, "altura": 2400, "profundidade": 600 },
   "cantos": [ {"x":0.1,"y":0.1}, {"x":0.9,"y":0.1}, {"x":0.9,"y":0.9}, {"x":0.1,"y":0.9} ],

@@ -25,6 +25,15 @@ Para publicar, envie a pasta `site/` para qualquer hospedagem de site estático.
 O significado de cada campo dos projetos está em `docs/CONTRATO.md`.
 As medidas da cozinha de exemplo são aproximadas, calculadas a partir das fotos.
 
+## Telas que deslizam
+
+Cada item do menu é uma tela; só uma é desenhada por vez, e a troca é de lado: pelo menu ou, no celular,
+arrastando o dedo (`site/js/site/telas.js`). Para criar outra tela, ponha a classe `tela` e um `id` na seção
+e um link para esse `id` no menu.
+
+Fotos de projeto em `site/imagens/`: use `.webp` com cerca de 1500 px de largura em `url` e uma cópia
+de 900 px em `cartao`. Foto pesada é o que mais atrasa o site.
+
 ## Orçamento com fotos
 
 O site não tem servidor: as fotos vão pelo "compartilhar" do celular, junto com a mensagem, e o visitante escolhe

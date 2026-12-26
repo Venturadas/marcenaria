@@ -16,7 +16,7 @@ function cartao(projeto) {
   const { foto, previa, titulo, medidas } = projeto;
   const fotos = criar("div", {
     classe: "cartao__fotos",
-    filhos: [imagem("cartao__foto", foto.url, `Foto do projeto ${titulo}`, { width: foto.largura, height: foto.altura })],
+    filhos: [imagem("cartao__foto", foto.cartao ?? foto.url, `Foto do projeto ${titulo}`, { width: foto.largura, height: foto.altura })],
   });
   // A prévia é opcional: projeto novo, ainda sem ela, mostra só a foto
   if (previa) fotos.append(imagem("cartao__previa", previa, ""));

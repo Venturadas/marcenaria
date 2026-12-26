@@ -15,7 +15,7 @@ const CHAPA = 0.022;
 const ALTURA = 2.5;       // topo do móvel
 const BASE = 0.1;         // vão até o piso: o móvel parece flutuar
 const ABERTURA_LENTE = 22; // lente longa: pouca distorção, como em desenho técnico
-const RESOLUCOES = [2, 1.5, 1.1]; // pixels por ponto da tela; cai se o aparelho engasgar
+const RESOLUCOES = [1.5, 1.2, 1]; // pixels por ponto da tela; cai se o aparelho engasgar
 
 /* Um ciclo, em segundos: abre, fica aberto, fecha e descansa. */
 const CICLO = { espera: 0.7, abre: 3.4, aberto: 4.6, fecha: 3, descanso: 1.6 };
@@ -374,6 +374,7 @@ export async function criarSala(canvas, area) {
   renderizador.toneMapping = THREE.NeutralToneMapping;
   renderizador.shadowMap.enabled = true;
   renderizador.shadowMap.type = THREE.PCFShadowMap;
+  renderizador.shadowMap.autoUpdate = false; // a sombra só é refeita quando uma peça se mexe
 
   const cena = new THREE.Scene(), camera = new THREE.PerspectiveCamera(ABERTURA_LENTE, 1, 1, 60);
   cena.environment = criarAmbiente(renderizador).texture;
@@ -394,7 +395,7 @@ export async function criarSala(canvas, area) {
   const telaEstreita = matchMedia("(max-width: 859px) and (orientation: portrait), (max-width: 700px)");
   let movel = null, led = null, cotas = [], estreito = null, distancia = 10;
   let segundos = 0, antes = 0, quadro = 0, visivel = true;
-  let nivel = 0, tempos = [];
+  let nivel = 0, tempos = [], abertoAntes = -1, medidas = "";
 
   function trocarMovel(novo) {
     if (novo === estreito) return;
@@ -404,6 +405,7 @@ export async function criarSala(canvas, area) {
       movel.raiz.traverse((o) => o.geometry?.dispose());
       led.geometry.dispose(); led.material.dispose();
     }
+    abertoAntes = -1;
     movel = montarMovel(materiais, estreito);
     led = criarLed(movel);
     cena.add(movel.raiz, led);
@@ -413,6 +415,11 @@ export async function criarSala(canvas, area) {
   function redimensionar() {
     const tela = canvas.getBoundingClientRect(), r = area.getBoundingClientRect();
     if (!tela.width || !r.height) return;
+    // Voltar a esta tela também avisa "mudou de tamanho". Se está tudo igual, não refaz
+    // nada: refazer no meio do deslize travava a animação.
+    const agora = [tela.width, tela.height, r.width, r.height, r.left - tela.left, r.top - tela.top, nivel].map(Math.round).join();
+    if (agora === medidas) return;
+    medidas = agora;
     trocarMovel(telaEstreita.matches);
     const porMetro = Math.min(r.width / (movel.largura + 0.55), r.height / (ALTURA + 0.4));
     distancia = tela.height / 2 / Math.tan(ABERTURA_LENTE / 2 * Math.PI / 180) / porMetro;
@@ -433,7 +440,12 @@ export async function criarSala(canvas, area) {
   function desenhar() {
     const abriu = calmo.matches ? 1 : quantoAbriu(segundos);
     // Cada peça usa 55% do tempo total e parte no seu momento
-    for (const { quando, aplicar } of movel.movimentos) aplicar(suave((abriu - quando * 0.9) / 0.55), segundos);
+    // Fechado e parado, só a câmera anda. Aberto, as ripas seguem ondulando.
+    if (abriu > 0 || abriu !== abertoAntes) {
+      for (const { quando, aplicar } of movel.movimentos) aplicar(suave((abriu - quando * 0.9) / 0.55), segundos);
+      renderizador.shadowMap.needsUpdate = true;
+      abertoAntes = abriu;
+    }
     led.material.uniforms.uForca.value = 0.25 + 0.6 * suave(abriu);
     for (const { userData } of cotas) for (const m of userData.materiais) m.opacity = userData.sempre ? 1 : suave((abriu - 0.5) / 0.5);
 
@@ -450,6 +462,8 @@ export async function criarSala(canvas, area) {
     quadro = requestAnimationFrame(animar);
     const passou = agora - antes;
     antes = agora;
+    // Telas deslizando: o aparelho cuida só disso, e a cena espera parada
+    if (document.documentElement.classList.contains("trocando")) return;
     segundos += Math.min(passou, 50) / 1000; // depois de uma pausa, continua de onde parou
     desenhar();
     aliviar(passou);

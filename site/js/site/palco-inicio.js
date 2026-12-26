@@ -3,18 +3,24 @@ import { porId } from "./dom.js";
 import { enderecoDoProjeto, pecasDeCorte } from "./formato.js";
 import { criarListaDePecas } from "./lista-pecas.js";
 import { montarPalco } from "./palco.js";
+import { fimDaTroca } from "./telas.js";
 import { criarVistas } from "./vistas.js";
 
 const secao = porId("dentro");
 
-/* O 3D é pesado: só começa a baixar quando a pessoa está chegando perto. */
-const chegarPerto = () => new Promise((perto) => {
+/* O 3D é pesado: só começa quando a pessoa abre esta tela, e depois do deslize,
+   para não disputar o processador com a animação. */
+const abrirTela = () => new Promise((abriu) => {
   new IntersectionObserver(([e], observador) => {
-    if (e.isIntersecting) { observador.disconnect(); perto(); }
-  }, { rootMargin: "1200px 0px" }).observe(secao);
+    if (e.isIntersecting) { observador.disconnect(); fimDaTroca().then(abriu); }
+  }).observe(secao);
 });
 
-export function esconderPalco() { secao.hidden = true; }
+/* Sem projeto para mostrar, a tela sai também do menu */
+export function esconderPalco() {
+  secao.hidden = true;
+  for (const link of document.querySelectorAll('a[href="#dentro"]')) link.hidden = true;
+}
 
 export async function abrirPalco(projeto) {
   const pecas = pecasDeCorte(projeto);
@@ -47,7 +53,7 @@ export async function abrirPalco(projeto) {
     },
   });
 
-  await chegarPerto();
+  await abrirTela();
   cena = await montarPalco({
     moldura, projeto,
     aoSelecionar: (peca) => lista.marcar(peca?.id ?? null),

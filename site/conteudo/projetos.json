@@ -11,9 +11,10 @@
     "destaque": true,
     "previa": "imagens/cozinha-l-3d.webp",
     "foto": {
-      "url": "/imagens/cozinha-l.jpg",
-      "largura": 2412,
-      "altura": 2974,
+      "url": "/imagens/cozinha-l.webp",
+      "cartao": "/imagens/cozinha-l-cartao.webp",
+      "largura": 1500,
+      "altura": 1850,
       "credito": null
     },
     "medidasEstimadas": true,
@@ -535,9 +536,10 @@
     "destaque": false,
     "previa": "imagens/bancada-pia-3d.webp",
     "foto": {
-      "url": "/imagens/bancada-pia.jpg",
-      "largura": 2412,
-      "altura": 2954,
+      "url": "/imagens/bancada-pia.webp",
+      "cartao": "/imagens/bancada-pia-cartao.webp",
+      "largura": 1500,
+      "altura": 1837,
       "credito": null
     },
     "medidasEstimadas": true,

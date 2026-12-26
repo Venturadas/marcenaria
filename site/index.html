@@ -7,23 +7,24 @@
   <meta name="description" content="Marcenaria de móveis planejados. Vamos até você, medimos o espaço e passamos o preço. Conheça os projetos e peça um orçamento.">
   <meta name="theme-color" content="#2f211a">
   <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <!-- Baixa estes arquivos ao mesmo tempo, em vez de um esperar o outro -->
-  <link rel="modulepreload" href="js/cena3d/sala.js">
-  <link rel="modulepreload" href="js/cena3d/materiais.js">
-  <link rel="modulepreload" href="vendor/three/three.module.js">
-  <link rel="modulepreload" href="vendor/three/three.core.js">
-  <link rel="modulepreload" href="vendor/three/addons/geometries/RoundedBoxGeometry.js">
+  <!-- O motor 3D já vem baixando, mas dá a vez à imagem e às letras -->
+  <link rel="modulepreload" href="js/cena3d/sala.js" fetchpriority="low">
+  <link rel="modulepreload" href="js/cena3d/materiais.js" fetchpriority="low">
+  <link rel="modulepreload" href="vendor/three/three.module.js" fetchpriority="low">
+  <link rel="modulepreload" href="vendor/three/three.core.js" fetchpriority="low">
+  <link rel="modulepreload" href="vendor/three/addons/geometries/RoundedBoxGeometry.js" fetchpriority="low">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/site.css">
   <script defer src="js/site/aviso-arquivo.js"></script>
   <script type="module" src="js/site/inicio.js"></script>
 </head>
 <body>
-  <a class="pular" href="#projetos">Ir para os projetos</a>
+  <a class="pular" href="#projetos">Ver os projetos</a>
 
   <header class="topo">
     <a class="topo__nome" href="index.html" data-marca="nome">Sua Marcenaria</a>
     <nav class="menu" aria-label="Principal">
+      <span class="menu__marcador" hidden></span>
       <a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a>
       <a href="#projetos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 14l5-4 4 4 3-2 4 3"/></svg><span>Projetos</span></a>
       <a href="#dentro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Por dentro</span></a>
@@ -32,11 +33,13 @@
     </nav>
   </header>
 
-  <main>
+  <!-- Cada .tela é um item do menu. Só uma aparece por vez e a troca desliza de lado
+       (js/site/telas.js). Sem JavaScript, elas ficam uma embaixo da outra. -->
+  <main class="telas">
     <!-- 1. INÍCIO: um móvel de sala em 3D que abre e fecha sozinho (js/cena3d/sala.js).
          O canvas cobre a seção inteira, por cima do título e por baixo dos botões;
          #sala-area só marca o espaço onde o móvel deve caber. -->
-    <section class="inicio" id="inicio" aria-label="Início">
+    <section class="tela inicio" id="inicio" aria-label="Início">
       <h1>Móveis sob medida</h1>
       <div class="inicio__area" id="sala-area">
         <picture>
@@ -54,8 +57,9 @@
       </div>
     </section>
 
-    <!-- 2. PROJETOS -->
-    <section class="secao projetos" id="projetos" aria-labelledby="titulo-projetos">
+    <!-- 2. PROJETOS e os ambientes que atendemos -->
+    <div class="tela" id="projetos">
+    <section class="secao projetos" aria-labelledby="titulo-projetos">
       <div class="secao__cabeca">
         <h2 id="titulo-projetos">Projetos</h2>
         <p>Móveis que já fizemos.</p>
@@ -68,22 +72,7 @@
       <button class="botao" id="tentar" type="button" hidden>Tentar de novo</button>
     </section>
 
-    <!-- 3. POR DENTRO: "Visualizar projeto" tira o móvel da foto e o separa em peças.
-         Os botões são criados em js/site/vistas.js. -->
-    <section class="dentro" id="dentro" aria-labelledby="titulo-dentro">
-      <h2 id="titulo-dentro">Por dentro do móvel</h2>
-      <div class="moldura" id="moldura">
-        <img class="moldura__foto" id="foto" alt="">
-        <canvas class="moldura__tela" id="tela" aria-hidden="true"></canvas>
-      </div>
-      <div class="vistas" id="vistas"></div>
-      <div class="dentro__pecas" id="fita">
-        <div class="pecas pecas--fita" id="pecas" role="region" aria-label="Peças do móvel"></div>
-        <a class="botao botao--contorno" id="ver-projeto" href="#projetos">Abrir o projeto completo</a>
-      </div>
-    </section>
-
-    <!-- 4. AMBIENTES: desenhos gerados em js/site/comodos.js, todos na mesma escala -->
+    <!-- AMBIENTES: desenhos gerados em js/site/comodos.js, todos na mesma escala -->
     <section class="secao" id="ambientes" aria-labelledby="titulo-ambientes">
       <div class="secao__cabeca">
         <h2 id="titulo-ambientes">Ambientes</h2>
@@ -98,9 +87,25 @@
         <li data-comodo="AREA_GOURMET"><h3>Área gourmet</h3></li>
       </ul>
     </section>
+    </div>
 
-    <!-- 5. COMO FUNCIONA: sequência real, por isso numerada -->
-    <section class="secao secao--areia" id="etapas" aria-labelledby="titulo-etapas">
+    <!-- 3. POR DENTRO: "Visualizar projeto" tira o móvel da foto e o separa em peças.
+         Os botões são criados em js/site/vistas.js. -->
+    <section class="tela dentro" id="dentro" aria-labelledby="titulo-dentro">
+      <h2 id="titulo-dentro">Por dentro do móvel</h2>
+      <div class="moldura" id="moldura">
+        <img class="moldura__foto" id="foto" alt="">
+        <canvas class="moldura__tela" id="tela" aria-hidden="true"></canvas>
+      </div>
+      <div class="vistas" id="vistas"></div>
+      <div class="dentro__pecas" id="fita">
+        <div class="pecas pecas--fita" id="pecas" role="region" aria-label="Peças do móvel"></div>
+        <a class="botao botao--contorno" id="ver-projeto" href="#projetos">Abrir o projeto completo</a>
+      </div>
+    </section>
+
+    <!-- 4. COMO FUNCIONA: sequência real, por isso numerada -->
+    <section class="tela secao secao--areia" id="etapas" aria-labelledby="titulo-etapas">
       <div class="secao__cabeca">
         <h2 id="titulo-etapas">Como funciona</h2>
         <p>Do primeiro contato à instalação.</p>
@@ -113,8 +118,8 @@
       </ol>
     </section>
 
-    <!-- 6. ORÇAMENTO: o formulário não grava nada, só monta a mensagem -->
-    <section class="secao orcamento" id="orcamento" aria-labelledby="titulo-orcamento">
+    <!-- 5. ORÇAMENTO: o formulário não grava nada, só monta a mensagem -->
+    <section class="tela secao orcamento" id="orcamento" aria-labelledby="titulo-orcamento">
       <div class="orcamento__texto">
         <h2 id="titulo-orcamento">Peça seu orçamento</h2>
         <p>Mande seu pedido e combinamos a visita.</p>
@@ -176,6 +181,10 @@
       </form>
     </section>
   </main>
+  <script>
+    // Já abre na tela do endereço (ex.: /#orcamento), sem mostrar o Início antes
+    for (const tela of document.querySelectorAll(".tela")) tela.classList.toggle("fora", tela.id !== (document.querySelector(".tela" + (location.hash || "#inicio")) || {id: "inicio"}).id);
+  </script>
 
   <footer class="rodape">
     <p class="rodape__nome" data-marca="nome">Sua Marcenaria</p>

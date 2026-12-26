@@ -4,6 +4,7 @@
    Os endereços não começam com "/" para o site funcionar também dentro de uma
    subpasta, como no GitHub Pages. */
 
+const semBarra = (endereco) => endereco.replace(/^\/+/, "");
 const LIMITE_MS = 12000;
 
 async function lerArquivo(caminho) {
@@ -28,7 +29,7 @@ export async function buscarProjetos() {
     .filter((p) => p.publicado === true)
     .sort((a, b) => Number(b.destaque === true) - Number(a.destaque === true))
     // "/imagens/x.jpg" vira "imagens/x.jpg", pelo mesmo motivo da subpasta
-    .map((p) => ({ ...p, foto: { ...p.foto, url: p.foto.url.replace(/^\/+/, "") } }));
+    .map((p) => ({ ...p, foto: { ...p.foto, url: semBarra(p.foto.url), cartao: p.foto.cartao && semBarra(p.foto.cartao) } }));
 }
 
 export const buscarMarcenaria = () => lerArquivo("conteudo/marcenaria.json");

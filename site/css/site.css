@@ -10,7 +10,7 @@
   --linha-clara: rgb(250 246 239 / 0.22);   /* linha fina sobre fundo escuro */
 }
 
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+html { overflow-y: scroll; } /* barra sempre presente: trocar de tela não muda a largura */
 @media (max-width: 859px) { :root { --barra: 6.2rem; } }
 [hidden] { display: none !important; }
 main > section:focus, .ficha__texto:focus { outline: none; }  /* recebem foco só pelo atalho */
@@ -22,6 +22,25 @@ ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
 }
 .pular:focus { top: var(--e1); }
 
+
+/* --- Telas que deslizam (js/site/telas.js) ----------------------------------- */
+
+.telas { min-height: 100svh; }
+.tela { min-height: 100svh; background: var(--papel); touch-action: pan-y; }
+.tela:focus { outline: none; } /* recebe foco só para o leitor de tela continuar dali */
+.tela.fora { display: none; }
+/* Durante a troca, as duas ficam presas à janela, cada uma na sua camada */
+.tela.passando { position: fixed; inset: 0; z-index: 1; overflow: hidden; will-change: transform; }
+.trocando .rodape { visibility: hidden; }
+
+/* Ir para a página de um projeto e voltar também desliza, onde o navegador permite */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+@keyframes sair { to { transform: translateX(calc(var(--lado) * -100%)); } }
+@keyframes entrar { from { transform: translateX(calc(var(--lado) * 100%)); } }
+::view-transition { background: var(--papel); }
+::view-transition-old(root), ::view-transition-new(root) { --lado: -1; animation: 0.46s cubic-bezier(0.32, 0.72, 0, 1) both sair; mix-blend-mode: normal; }
+::view-transition-new(root) { animation-name: entrar; }
+.pagina-projeto::view-transition-old(root), .pagina-projeto::view-transition-new(root) { --lado: 1; }
 
 /* --- Cabeçalho e menu ------------------------------------------------------ */
 
@@ -41,9 +60,12 @@ ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
   display: flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: 99px;
   font-weight: 600; text-decoration: none; white-space: nowrap;
 }
+.menu a { position: relative; isolation: isolate; transition: color 0.3s, background-color 0.2s; }
 .menu a:hover { background: rgb(250 246 239 / 0.12); }
-.menu a[aria-current] { background: var(--papel); color: var(--grafite); }
 .menu a:last-child { background: var(--caramelo); color: var(--grafite); }
+.menu a[aria-current] { background: none; color: var(--grafite); }
+/* A pastilha clara mora dentro do item atual, atrás do texto */
+.menu__marcador { position: absolute; inset: 0 auto 0 0; z-index: -1; width: 100%; border-radius: 99px; background: var(--papel); }
 .menu svg { display: none; }
 
 @media (max-width: 859px) {
@@ -56,13 +78,14 @@ ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
     box-shadow: 0 0 0 1px rgb(250 246 239 / 0.22), 0 10px 26px rgb(47 33 26 / 0.3); /* contorno: não some sobre as seções escuras */
   }
   .menu a { flex-direction: column; justify-content: center; gap: 0.2rem; padding: 0; font-size: 0.72rem; font-weight: 560; }
-  .menu a[aria-current] { background: none; color: var(--caramelo); }
-  .menu a[aria-current] svg { fill: rgb(217 160 102 / 0.25); }
-  .menu a:last-child { background: var(--caramelo); color: var(--grafite); font-size: clamp(0.85rem, 4vw, 1rem); font-weight: 640; letter-spacing: -0.01em; }
+  .menu a:last-child { font-size: clamp(0.85rem, 4vw, 1rem); font-weight: 640; letter-spacing: -0.01em; }
   .menu a[href$="#etapas"], .menu a:last-child svg { display: none; }
   .menu svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
   .topo { position: absolute; }
 }
+
+/* Todas as telas começam abaixo do menu */
+.tela.secao, .tela > .secao:first-child { padding-top: clamp(5.5rem, 9vw, 7.5rem); }
 
 /* --- Estrutura comum das seções --------------------------------------------- */
 
@@ -186,18 +209,18 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 /* --- 3. Por dentro: o palco 3D -------------------------------------------------- */
 
 /* Título, 3D e botões cabem juntos numa tela; a fita de peças vem logo abaixo */
-.dentro { padding: 5.5rem 0 var(--e4); background: var(--cafe); color: var(--papel); border-radius: var(--raio-g); }
+.dentro { padding: 5.5rem 0 var(--e4); background: var(--cafe); color: var(--papel); }
 .dentro h2 { padding: 0 var(--margem) var(--e2); font-size: clamp(1.7rem, 1.2rem + 1.7vw, 2.6rem); }
 .dentro .moldura { height: clamp(18rem, 100svh - 17rem, 56rem); }
 @media (max-width: 859px) {
-  .dentro { padding-top: var(--e4); }
+  .dentro { padding-top: 5rem; }
   .dentro .moldura { height: clamp(15rem, min(123vw, 100svh - 16rem), 48rem); }
 }
 /* Tela deitada: título e botões numa coluna, móvel no resto. Empilhado, sobrava uma
    faixa baixa demais para ele. */
 @media (min-width: 860px), (max-height: 540px) and (orientation: landscape) {
   .dentro {
-    display: grid; grid-template: auto auto auto / clamp(10.5rem, 23vw, 19rem) minmax(0, 1fr);
+    display: grid; align-content: start; grid-template: auto auto auto / clamp(10.5rem, 23vw, 19rem) minmax(0, 1fr);
     column-gap: clamp(1rem, 3vw, 3rem); padding-top: 5rem;
   }
   .dentro h2 { align-self: end; padding: 0 0 var(--e3) var(--margem); margin-right: -1rem; line-height: 1.05; }

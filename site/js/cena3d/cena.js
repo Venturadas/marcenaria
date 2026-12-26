@@ -16,7 +16,7 @@
      leiaute.js         onde cada coisa fica na folha
      folha.js           o papel, o traço, as cotas gerais e a legenda
      cotas.js           cotas da peça selecionada
-     acabamento.js      oclusão de ambiente e qualidade conforme o aparelho
+     acabamento.js      qualidade da imagem conforme o aparelho e o momento
 
    A mesma posição da rolagem dá sempre a mesma imagem, indo ou voltando.
    ========================================================================== */
@@ -47,7 +47,6 @@ export async function criarCena(canvas, projeto, opcoes = {}) {
     // A fonte do site precisa estar pronta antes de virar textura nos rótulos.
     await document.fonts?.load('640 14px "Archivo"', "0123456789 mm").catch(() => {});
     const cena = new Cena(canvas, renderizador, projeto, imagem, opcoes);
-    await cena.acabamento.preparar();
     // Compila os shaders antes de mostrar, para a primeira rolagem não engasgar.
     await renderizador.compileAsync(cena.cena, cena.quadro.camera);
     cena.iniciar();
@@ -259,7 +258,6 @@ class Cena {
   }
 
   iniciar() {
-    this.redimensionar(); // agora que a oclusão existe, acerta o tamanho dela
     this.#medirProfundidade();
     this.#pronta = true;
     this.#pedirQuadro();
@@ -366,7 +364,6 @@ class Cena {
     for (const m of [...this.arestas.children, this.fundo]) { m.geometry.dispose(); m.material.dispose(); }
     this.impressa.destruir();
     this.folha.destruir();
-    this.acabamento.destruir();
     this.cotas.destruir();
     this.comuns.uFoto.value.dispose();
     this.alvoProfundidade?.depthTexture.dispose();
@@ -461,8 +458,7 @@ class Cena {
       i.uniformes.uRealce.value = escolhida ? forca : 0;
     }
 
-    // A oclusão entra junto com o volume: a foto já tem as sombras dela.
-    this.acabamento.desenhar(suave(0.16, 0.4, p));
+    this.acabamento.desenhar();
     this.#medir(p);
     if (!this.cotas.vazio) this.renderizador.render(this.cotas.cena, this.cotas.camera);
   }
