@@ -6,24 +6,25 @@
   <title>Projeto de móvel planejado</title>
   <meta name="description" content="Projeto de móvel planejado em 3D, com a foto real, as medidas gerais e a lista de corte de cada peça.">
   <meta name="theme-color" content="#12332c">
-  <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/site.css">
-  <script type="module" src="/js/site/projeto.js"></script>
+  <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script defer src="js/site/aviso-arquivo.js"></script>
+  <script type="module" src="js/site/projeto.js"></script>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para as medidas do projeto</a>
 
   <header class="topo">
-    <a class="topo__nome" href="/" data-marca="nome">Marcenaria</a>
+    <a class="topo__nome" href="index.html" data-marca="nome">Marcenaria</a>
     <button class="topo__abrir" id="abrir-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     <nav class="topo__menu" id="menu" aria-label="Principal">
-      <a href="/#fazemos">O que fazemos</a>
-      <a href="/#processo">Como trabalhamos</a>
-      <a href="/#tecnologia">Tecnologia</a>
-      <a href="/#projetos">Projetos</a>
-      <a href="/#oficina" data-bloco="sobre" hidden>A oficina</a>
-      <a class="topo__orcamento" href="/#orcamento">Pedir orçamento</a>
+      <a href="index.html#fazemos">O que fazemos</a>
+      <a href="index.html#processo">Como trabalhamos</a>
+      <a href="index.html#tecnologia">Tecnologia</a>
+      <a href="index.html#projetos">Projetos</a>
+      <a href="index.html#oficina" data-bloco="sobre" hidden>A oficina</a>
+      <a class="topo__orcamento" href="index.html#orcamento">Pedir orçamento</a>
     </nav>
   </header>
 
@@ -47,18 +48,17 @@
         <div id="detalhes" hidden>
           <dl class="cotas" id="cotas"></dl>
           <p class="ficha__aviso" id="estimadas" hidden>Medidas aproximadas, tiradas da foto.</p>
-          <a class="botao" id="pedir" href="/#orcamento">Quero um móvel assim</a>
+          <a class="botao" id="pedir" href="index.html#orcamento">Quero um móvel assim</a>
 
           <section class="corte" id="corte" aria-labelledby="titulo-corte">
             <h2 id="titulo-corte">Lista de corte</h2>
-            <p id="resumo-corte"></p>
             <div class="pecas pecas--papel" id="pecas"></div>
           </section>
         </div>
 
         <div class="ficha__saida" id="saida" hidden>
           <button class="botao" id="tentar" type="button" hidden>Tentar de novo</button>
-          <a class="botao botao--contorno" href="/#projetos">Ver todos os projetos</a>
+          <a class="botao botao--contorno" href="index.html#projetos">Ver todos os projetos</a>
         </div>
       </div>
     </article>
@@ -66,7 +66,7 @@
     <section class="projetos projetos--outros" id="outros" aria-labelledby="titulo-outros" hidden>
       <div class="projetos__cabeca">
         <h2 id="titulo-outros">Outros projetos</h2>
-        <a href="/#projetos">Ver todos</a>
+        <a href="index.html#projetos">Ver todos</a>
       </div>
       <div id="lista-outros"></div>
     </section>
@@ -78,11 +78,11 @@
       <p>Móveis planejados sob medida<span data-marca="cidade"></span></p>
     </div>
     <nav aria-label="Rodapé">
-      <a href="/#fazemos">O que fazemos</a>
-      <a href="/#processo">Como trabalhamos</a>
-      <a href="/#tecnologia">Tecnologia</a>
-      <a href="/#projetos">Projetos</a>
-      <a href="/#orcamento">Pedir orçamento</a>
+      <a href="index.html#fazemos">O que fazemos</a>
+      <a href="index.html#processo">Como trabalhamos</a>
+      <a href="index.html#tecnologia">Tecnologia</a>
+      <a href="index.html#projetos">Projetos</a>
+      <a href="index.html#orcamento">Pedir orçamento</a>
     </nav>
     <div class="rodape__contatos">
       <a data-marca="whatsapp" target="_blank" rel="noopener" hidden>WhatsApp</a>

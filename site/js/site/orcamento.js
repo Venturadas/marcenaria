@@ -34,7 +34,7 @@ export function ligarOrcamento(marca) {
   if (!temZap && !marca.email) {
     enviar.disabled = true;
     retorno.textContent =
-      "O contato desta marcenaria ainda não foi configurado. Preencha “whatsapp” ou “email” no arquivo conteudo/marcenaria.json para receber pedidos por aqui.";
+      "Contato não configurado: preencha “whatsapp” ou “email” em conteudo/marcenaria.json.";
     return;
   }
   enviar.textContent = temZap ? "Continuar no WhatsApp" : "Continuar no e-mail";
@@ -62,7 +62,7 @@ export function ligarOrcamento(marca) {
     // O link fica na tela porque alguns navegadores bloqueiam a janela nova
     const link = criar("a", { href: destino, texto: temZap ? "Abrir a conversa" : "Abrir o e-mail" });
     if (temZap) Object.assign(link, { target: "_blank", rel: "noopener" });
-    retorno.append("Sua mensagem está pronta. Falta só enviar por lá. Se nada abriu, use este link: ", link, ".");
+    retorno.append("Mensagem pronta. Se nada abriu, use este link: ", link, ".");
     link.click();
   });
 }

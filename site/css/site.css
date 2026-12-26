@@ -71,11 +71,13 @@ ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
 
 .moldura { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .moldura__foto, .moldura__tela { position: absolute; inset: 0; width: 100%; height: 100%; }
-.moldura__foto { object-fit: contain; opacity: 0; transition: opacity 0.5s; }
+/* cover: é o mesmo enquadramento que o motor 3D usa, senão a troca daria um salto */
+.moldura__foto { object-fit: cover; opacity: 0; transition: opacity 0.5s; }
 .moldura__foto.carregada { opacity: 1; }
 .moldura__tela { display: block; visibility: hidden; }
 .moldura--3d .moldura__tela { visibility: visible; }
 .moldura--3d .moldura__foto { visibility: hidden; }
+.moldura--3d.moldura--parada .moldura__foto { visibility: visible; z-index: 1; pointer-events: none; }
 
 .deslizante {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e2);
@@ -117,7 +119,7 @@ ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
 
 /* Lista de peças */
 .pecas__legenda { padding-bottom: var(--e1); font-size: var(--texto-p); opacity: 0.8; }
-.pecas__lista { overflow: auto; }
+.pecas__lista { position: relative; overflow: auto; } /* relative: segura aqui dentro os textos só de leitor de tela */
 .pecas__linha {
   display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 0.75rem; align-items: center;
   width: 100%; min-height: 56px; padding: 0.5rem 0.75rem;
@@ -138,62 +140,73 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
 /* Versão parada: serve para "controle", "foto" e "vazio" */
 .abertura { background: var(--verde-fundo); color: var(--papel); }
 .abertura h1 { font-size: clamp(2.05rem, 1.2rem + 3vw, 4rem); }
-.abertura h2 { font-size: var(--titulo-m); }
-.abertura__preso { display: grid; gap: var(--e3); padding-bottom: var(--e4); }
+.abertura__preso { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e3); padding-bottom: var(--e3); }
 .abertura__palco .moldura { height: min(66svh, 123vw); }
 .abertura__palco .deslizante { padding: var(--e1) var(--margem); }
-.abertura__textos { display: grid; gap: var(--e4); padding: 0 var(--margem); }
-.etapa > p, .etapa__resto { margin-top: var(--e2); }
-.etapa .cotas { margin-top: var(--e3); }
-.etapa__acoes { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e3); }
-.etapa--4 .pecas { margin-top: var(--e2); }
-.etapa--4 .pecas__lista { max-height: 24rem; }
-.etapa__ver { display: inline-block; margin-top: var(--e1); padding: 0.6rem 0; font-weight: 600; text-underline-offset: 0.3em; }
-.abertura:not([data-modo="rolagem"]) :is(.etapa--2, .etapa--3, .passos),
-.abertura[data-modo="foto"] :is(.deslizante, .etapa__dica),
-.abertura[data-modo="vazio"] :is(.abertura__palco, .etapa--4) { display: none; }
+.abertura__inicio { padding: 0 var(--margem); }
+.abertura__inicio > p { margin-top: var(--e2); }
+.abertura__inicio > p:empty { display: none; }
+.abertura__acoes { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e3); }
+.abertura__etapa { font-size: clamp(1.5rem, 6.4vw, 2.4rem); font-weight: 620; font-stretch: 118%; line-height: 1.1; letter-spacing: -0.02em; }
+.abertura__ver { padding: 0.6rem 0; font-weight: 600; white-space: nowrap; text-underline-offset: 0.3em; }
+.abertura__pecas { min-width: 0; padding: 0 var(--margem); }
+.abertura:not([data-modo="rolagem"]) :is(.passos, .abertura__etapa),
+.abertura[data-modo="foto"] .deslizante,
+.abertura[data-modo="vazio"] :is(.abertura__palco, .abertura__pecas) { display: none; }
 .abertura[data-modo="vazio"] .abertura__preso { padding-block: var(--e6); }
 
+/* Peças numa fita que corre para o lado. Uma lista rolando para baixo dentro do
+   palco prenderia o dedo de quem só quer descer a página. */
+.pecas--fita .pecas__legenda { padding-bottom: 0.35rem; }
+.pecas--fita .pecas__lista {
+  display: flex; gap: var(--e1); margin-inline: calc(-1 * var(--margem)); padding: 3px var(--margem) 6px;
+  scroll-snap-type: x proximity; scroll-padding: var(--margem);
+  scrollbar-width: thin; scrollbar-color: var(--linha-clara) transparent;
+}
+.pecas--fita li { flex: none; width: 13.5rem; scroll-snap-align: start; }
+.pecas--fita .pecas__linha {
+  grid-template-columns: 14px minmax(0, 1fr); height: 100%;
+  border: 1px solid var(--linha-clara); border-radius: var(--raio);
+}
+.pecas--fita .pecas__nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pecas--fita .pecas__material { display: none; }
+.pecas--fita .pecas__medida { grid-column: 2; grid-row: 2; }
+
 @media (min-width: 900px) {
-  .abertura__preso {
-    grid-template: "texto palco" / minmax(0, 5fr) minmax(0, 7fr);
-    gap: 0 var(--e4); padding-block: 0;
-  }
-  .abertura__textos { grid-area: texto; padding: var(--e5) 0 var(--e5) var(--margem); align-content: center; }
-  .abertura__palco { grid-area: palco; }
-  .abertura__palco .moldura { height: calc(100svh - var(--topo) - 64px); min-height: 420px; }
-  .abertura[data-modo="vazio"] .abertura__preso { grid-template: "texto" / minmax(0, 44rem); }
+  .abertura__preso { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--e3) var(--e4); }
+  .abertura__palco { grid-area: 1 / 2; }
+  .abertura__palco .moldura { height: calc(100svh - var(--topo) - 200px); min-height: 360px; }
+  .abertura__inicio { grid-area: 1 / 1; align-self: center; padding-right: 0; }
+  .abertura h1 { font-size: clamp(2.3rem, 3.6vw, 4rem); }
+  .abertura__pecas { grid-column: 1 / -1; }
+  .abertura[data-modo="vazio"] .abertura__preso { grid-template-columns: minmax(0, 44rem); }
 }
 
 /* Palco preso: a mesma condição está em js/site/abertura.js */
 @media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
-  .abertura[data-modo="rolagem"] { height: 420vh; }
+  .abertura[data-modo="rolagem"] { height: 520vh; }
   .abertura[data-modo="rolagem"] .abertura__preso {
     position: sticky; top: var(--topo);
     height: calc(100svh - var(--topo));
-    grid-template: "palco" minmax(0, 1fr) "texto" auto "passos" auto / minmax(0, 1fr);
+    /* Título, nome da etapa e fita de peças revezam o mesmo espaço */
+    grid-template: "palco" minmax(0, 1fr) "texto" 8.75rem "passos" auto / minmax(0, 1fr);
     gap: 0; padding: 0; overflow: hidden;
   }
   .abertura[data-modo="rolagem"] .abertura__palco { grid-area: palco; min-height: 0; }
   .abertura[data-modo="rolagem"] .moldura { height: 100%; min-height: 0; }
   .abertura[data-modo="rolagem"] .deslizante { display: none; }
-
-  /* As quatro etapas ocupam a mesma célula: trocar de texto não empurra nada */
-  .abertura[data-modo="rolagem"] .abertura__textos {
-    grid-area: texto; gap: 0; padding: var(--e2) var(--margem) 0; min-height: 13.5rem; align-content: start;
+  .abertura[data-modo="rolagem"] :is(.abertura__inicio, .abertura__etapa, .abertura__pecas) {
+    grid-area: texto; z-index: 1; padding: var(--e2) var(--margem) 0;
   }
-  .abertura[data-modo="rolagem"] .etapa {
-    grid-area: 1 / 1; min-width: 0; opacity: 0; pointer-events: none;
-    transition: opacity 0.3s;
-  }
-  [data-etapa="0"] .etapa--1, [data-etapa="1"] .etapa--2,
-  [data-etapa="2"] .etapa--3, [data-etapa="3"] .etapa--4 { opacity: 1 !important; pointer-events: auto !important; }
+  .abertura[data-modo="rolagem"] .abertura__pecas { opacity: 0; }  /* o GSAP mostra no fim */
+  .abertura[data-etapa="4"] .abertura__etapa { visibility: hidden; }
+  .abertura[data-modo="rolagem"]:not([data-etapa="0"]) .abertura__inicio { pointer-events: none; }
 
-  .passos { grid-area: passos; padding: 0 var(--margem) var(--e1); }
-  .passos ol { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .passos { grid-area: passos; z-index: 1; display: flex; align-items: end; gap: var(--e3); padding: 0 var(--margem) var(--e2); background: var(--verde-fundo); }
+  .passos ol { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); }
   .passos button {
-    position: relative; width: 100%; min-height: 44px; padding: 0.5rem 0 0; border: 0; background: none;
-    font-size: var(--texto-p); text-align: left; cursor: pointer;
+    position: relative; width: 100%; min-height: 44px; padding: 0.6rem 0.5rem 0 0; border: 0; background: none;
+    text-align: left; cursor: pointer;
   }
   /* Régua da sequência: o trecho grosso é a etapa atual */
   .passos button::before {
@@ -201,96 +214,78 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
   }
   .passos button[aria-current] { font-weight: 700; }
   .passos button[aria-current]::before { top: 3px; height: 3px; opacity: 1; }
-  .passos a { display: inline-block; padding: 0.4rem 0; font-size: var(--texto-p); text-underline-offset: 0.3em; }
+  .passos a { flex: none; padding: 0.6rem 0; font-size: 0.95rem; text-underline-offset: 0.3em; }
 }
 
-/* Celular com palco preso: a lista vira uma fita que corre para o lado. Uma lista
-   rolando para baixo dentro do palco prenderia o dedo de quem só quer descer. */
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) and (min-height: 500px) {
-  .abertura[data-modo="rolagem"] h1 { font-size: clamp(1.75rem, 7.6vw, 3rem); }
-  .abertura[data-modo="rolagem"] h2 { font-size: clamp(1.4rem, 6vw, 2.2rem); }
-  .abertura[data-modo="rolagem"] .etapa > p, .abertura[data-modo="rolagem"] .etapa__resto { margin-top: var(--e1); font-size: 1rem; line-height: 1.4; }
-  .abertura[data-modo="rolagem"] .etapa__acoes { display: none; } /* o menu e o fim da página já têm o pedido */
-  .abertura[data-modo="rolagem"] .etapa__dica { display: none; }
-  .abertura[data-modo="rolagem"] .etapa .cotas { margin-top: var(--e2); gap: var(--e2); flex-wrap: nowrap; }
-  .abertura[data-modo="rolagem"] .cotas div { min-width: 0; flex: 1; }
-  .abertura[data-modo="rolagem"] .pecas { margin: var(--e1) calc(-1 * var(--margem)) 0; }
-  .abertura[data-modo="rolagem"] .pecas__legenda { padding-inline: var(--margem); }
-  .abertura[data-modo="rolagem"] .pecas__lista {
-    display: flex; gap: var(--e1); padding: 0 var(--margem);
-    scroll-snap-type: x proximity; scroll-padding: var(--margem); scrollbar-width: none;
-  }
-  .abertura[data-modo="rolagem"] .pecas__lista li { flex: none; width: 12.5rem; scroll-snap-align: start; }
-  .abertura[data-modo="rolagem"] .pecas__linha {
-    grid-template-columns: 14px minmax(0, 1fr); height: 100%;
-    border: 1px solid var(--linha-clara); border-radius: var(--raio);
-  }
-  .abertura[data-modo="rolagem"] .pecas__nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .abertura[data-modo="rolagem"] .pecas__material { display: none; }
-  .abertura[data-modo="rolagem"] .pecas__medida { grid-column: 2; grid-row: 2; }
+  .abertura[data-modo="rolagem"] h1 { font-size: clamp(1.7rem, 7.4vw, 2.6rem); }
+  .abertura[data-modo="rolagem"] .abertura__inicio > p { margin-top: var(--e1); font-size: 1rem; }
+  .abertura[data-modo="rolagem"] .abertura__acoes { display: none; } /* o menu e o fim da página já têm o pedido */
+  /* Cinco nomes não cabem lado a lado: o da etapa atual já aparece grande em cima */
+  .passos { align-items: center; }
+  .passos button { padding: 0; }
+  .passos button::before { top: 50%; }
+  .passos button[aria-current]::before { top: calc(50% - 1px); }
+  .passos button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  /* O 3D fica com a largura toda; embaixo, uma faixa com a régua e as peças */
   .abertura[data-modo="rolagem"] .abertura__preso {
-    grid-template: "texto palco" minmax(0, 1fr) "passos palco" auto / minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: var(--e4);
+    grid-template: "palco palco" minmax(0, 1fr) "passos fita" 6.5rem / minmax(0, 6fr) minmax(0, 6fr);
   }
-  .abertura[data-modo="rolagem"] .abertura__textos {
-    grid-template-rows: minmax(0, 1fr); align-content: stretch; min-height: 0;
-    padding: var(--e3) 0 var(--e3) var(--margem);
+  .abertura[data-modo="rolagem"] .abertura__etapa { display: none; }
+  .abertura[data-modo="rolagem"] .abertura__inicio {
+    grid-area: palco; align-self: center; justify-self: start; width: 44%; padding: 0 var(--e3) 0 var(--margem);
   }
-  .abertura[data-modo="rolagem"] .etapa { align-self: center; }
-  .abertura[data-modo="rolagem"] .etapa--4 { align-self: stretch; display: flex; flex-direction: column; min-height: 0; }
-  .abertura[data-modo="rolagem"] .etapa--4 .pecas { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; }
-  .abertura[data-modo="rolagem"] .etapa--4 .pecas__lista { max-height: none; min-height: 0; }
-  .passos { padding: 0 0 var(--e2) var(--margem); }
+  .abertura[data-modo="rolagem"] .abertura__pecas {
+    grid-area: fita; z-index: 2; display: flex; align-items: center; gap: var(--e3);
+    padding: 0 var(--margem) 0 0; background: var(--verde-fundo);
+  }
+  .abertura[data-modo="rolagem"] .pecas { flex: 1; min-width: 0; }
+  .abertura[data-modo="rolagem"] .pecas__legenda { display: none; }
+  .abertura[data-modo="rolagem"] .pecas__lista { margin: 0; padding: 4px; scroll-padding: 4px; }
+  .passos { grid-column: 1 / -1; align-items: center; padding: 0 var(--margem); }
+  .passos ol { flex: none; width: calc(50% - var(--e3)); }
+  .passos button { font-size: 0.95rem; }
+  .passos a { margin-left: auto; }
 }
 
 /* --- 2. O que fazemos: seis móveis sobre o mesmo piso ---------------------- */
 
 .fazemos { padding: var(--e6) var(--margem); }
-.fazemos__cabeca { display: grid; gap: var(--e2); }
 .fazemos h2, .processo h2, .tecnologia h2, .projetos h2, .orcamento h2 { font-size: var(--titulo-m); }
 .casa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e4) 0; margin-top: var(--e4); }
 .casa svg { display: block; width: 100%; height: auto; overflow: visible; }
 .casa rect { fill: var(--papel); stroke: var(--verde); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
 .casa .apoio { stroke: var(--grafite-suave); stroke-dasharray: 4 3; }
 .casa .piso { stroke: var(--grafite); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.casa h3 { margin-top: var(--e2); padding-right: var(--e2); font-size: 1.15rem; }
-.casa p { margin-top: 0.4rem; padding-right: var(--e2); font-size: 0.95rem; line-height: 1.45; color: var(--grafite-suave); }
-.casa a { display: inline-block; padding: 0.5rem 0; font-size: 0.95rem; font-weight: 600; color: var(--verde); text-underline-offset: 0.3em; }
-
-@media (min-width: 900px) {
-  .fazemos__cabeca { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--e4); }
-  .casa { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (min-width: 1280px) {
-  .casa { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: var(--e5); }
-}
+.casa h3 { margin-top: var(--e2); font-size: 1.15rem; }
+.casa a { display: inline-block; padding: 0.6rem 0; font-size: 0.95rem; font-weight: 600; color: var(--verde); text-underline-offset: 0.3em; }
+.fazemos__nota { margin-top: var(--e3); font-size: var(--texto-p); color: var(--grafite-suave); }
+@media (min-width: 700px) { .casa { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .casa { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: var(--e5); } }
 
 /* --- 3. Como trabalhamos: uma trena aberta ---------------------------------- */
 
 .processo { padding: var(--e5) var(--margem); background: var(--verde-claro); }
 .regua { --passo-regua: 12px; counter-reset: etapa; margin-top: var(--e4); }
-.regua li { counter-increment: etapa; position: relative; padding: 0 0 var(--e4) 4.5rem; }
-.regua li:last-child { padding-bottom: 0; }
-.regua h3 { font-size: var(--texto-g); }
-.regua p { margin-top: var(--e1); }
+.regua li {
+  counter-increment: etapa; position: relative; min-height: 72px; padding-left: 5rem;
+  font-size: var(--texto-g); font-weight: 620; font-stretch: 112%; line-height: 1.1;
+}
 /* Risquinhos da régua: um curto a cada passo e um longo no começo da etapa */
 .regua li::before {
-  content: ""; position: absolute; left: 0; top: 0.35rem; bottom: -0.35rem; width: 28px;
+  content: ""; position: absolute; left: 0; top: 0.6rem; bottom: -0.6rem; width: 28px;
   background:
     linear-gradient(var(--grafite) 0 0) 0 0 / 28px 2px no-repeat,
     repeating-linear-gradient(to bottom, var(--grafite) 0 1px, transparent 1px var(--passo-regua)) 0 0 / 10px 100% no-repeat;
 }
-.regua li::after {
-  content: counter(etapa); position: absolute; left: 2.1rem; top: -0.1rem;
-  font-size: var(--texto-g); font-weight: 620; line-height: 1.05; font-stretch: 118%;
-}
-@media (min-width: 1100px) {
-  .processo { padding-block: var(--e6); }
-  .regua { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: var(--e5); }
-  .regua li, .regua li:last-child { padding: 6.5rem var(--e3) 0 0; }
+.regua li:last-child { min-height: 48px; }
+.regua li::after { content: counter(etapa); position: absolute; left: 2.6rem; top: 0; }
+@media (min-width: 900px) {
+  .regua { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .regua li, .regua li:last-child { min-height: 0; padding: 6.4rem var(--e2) 0 0; }
   .regua li::before {
     inset: 0 0 auto; width: auto; height: 40px;
     background:
@@ -298,18 +293,15 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
       repeating-linear-gradient(to right, var(--grafite) 0 1px, transparent 1px var(--passo-regua)) 0 0 / 100% 14px no-repeat;
     border-top: 1px solid var(--grafite);
   }
-  .regua li::after { left: 0; top: 3.25rem; font-size: 2rem; }
+  .regua li::after { left: 0; top: 3.25rem; font-size: 2.2rem; }
 }
 
 /* --- 4. Tecnologia: prancha de desenho técnico ------------------------------- */
 
 .tecnologia { padding: var(--e6) var(--margem); background: var(--verde); color: var(--papel); }
-.tecnologia__cabeca { display: grid; gap: var(--e2); }
 .prancha { display: grid; margin-top: var(--e4); border: 1px solid var(--linha-clara); }
 .prancha figure { min-width: 0; padding: clamp(1rem, 2.2vw, 2rem); border-bottom: 1px solid var(--linha-clara); }
-.prancha figcaption { margin-top: var(--e3); }
-.prancha figcaption h3 { font-size: 1.15rem; }
-.prancha figcaption p { margin-top: 0.4rem; font-size: 0.975rem; color: var(--verde-claro); }
+.prancha figcaption { margin-bottom: var(--e3); font-size: 1.05rem; font-weight: 620; }
 .desenho svg { display: block; width: 100%; height: auto; }
 .desenho rect { fill: var(--verde); stroke: var(--papel); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .desenho .eletro { stroke-dasharray: 4 3; opacity: 0.75; }
@@ -322,20 +314,15 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
 .cota line { stroke: var(--trena); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
 .cota text { fill: var(--trena); font-family: inherit; font-weight: 560; font-variant-numeric: tabular-nums; }
 .chapas { display: grid; gap: var(--e3) 40px; }
-.prancha__encaixe .desenho { max-width: 22rem; }
+.prancha__encaixe .desenho { max-width: 22rem; margin-inline: auto; }
 .prancha__carimbo { display: flex; flex-wrap: wrap; gap: 0.25rem var(--e4); max-width: none; padding: 0.9rem clamp(1rem, 2.2vw, 2rem); font-size: var(--texto-p); }
-
 @media (min-width: 900px) {
-  .tecnologia__cabeca { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--e4); }
-  /* Folha dividida como uma prancha: a elevação manda, os detalhes ficam ao lado e abaixo */
+  /* Folha dividida como uma prancha: as chapas mandam, os detalhes ficam embaixo */
   .prancha { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .prancha__elevacao { grid-column: span 7; grid-row: span 2; border-right: 1px solid var(--linha-clara); }
-  .prancha__planta { grid-column: span 5; }
-  .prancha__encaixe { grid-column: span 5; order: 1; }
-  .prancha__corte { grid-column: span 12; order: 2; }
-  .prancha__carimbo { grid-column: 1 / -1; order: 3; }
-  /* Sem projeto publicado sobra só o encaixe: ele ocupa a folha */
-  .prancha__elevacao[hidden] ~ .prancha__encaixe { grid-column: 1 / -1; }
+  .prancha__corte, .prancha__carimbo { grid-column: 1 / -1; }
+  .prancha__planta { grid-column: span 7; border-right: 1px solid var(--linha-clara); }
+  .prancha__encaixe { grid-column: span 5; }
+  .prancha__planta[hidden] + .prancha__encaixe { grid-column: 1 / -1; } /* sem projeto, sobra só ele */
 }
 
 /* --- 5. Projetos ----------------------------------------------------------- */
@@ -359,7 +346,6 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
 .projeto:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .projeto:has(a:focus-visible) { outline: 3px solid var(--trena); outline-offset: 6px; box-shadow: 0 0 0 6px var(--grafite); }
 .projeto h3 a:focus-visible { outline: none; box-shadow: none; }
-.projeto__medidas { margin-top: var(--e1); color: var(--grafite-suave); }
 
 /* Etiqueta em forma de fita de trena, com os risquinhos embaixo */
 .trena {
@@ -370,11 +356,9 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
   color: var(--grafite); font-weight: 650; line-height: 1.2;
 }
 
-/* Faixas: foto em pé de um lado e texto do outro, trocando de lado a cada projeto */
-.faixas { display: grid; gap: var(--e5); }
+/* Faixa: foto em pé de um lado e título do outro */
 .projeto--faixa .projeto__texto { padding-top: var(--e3); }
 .projeto--faixa h3 { font-size: var(--titulo-m); }
-.projeto__descricao { margin-top: var(--e3); }
 .projeto__convite {
   display: inline-flex; align-items: center; min-height: 48px; margin-top: var(--e3); padding: 0 var(--e3);
   border: 1px solid var(--verde); border-radius: var(--raio); color: var(--verde); font-weight: 600;
@@ -392,20 +376,20 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
 @media (min-width: 700px) {
   .projeto--faixa { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: end; }
   .projeto--faixa .projeto__texto { padding: 0 0 var(--e2); }
-  .projeto--faixa:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); padding-left: 8vw; }
-  .projeto--faixa:nth-child(even) .projeto__foto { order: 2; }
-  .projeto--faixa:nth-child(even) .projeto__texto { align-self: start; padding: var(--e2) 0 0; }
   /* Foto muito alta não pode passar da tela */
   .projeto--faixa .projeto__foto { justify-self: start; width: min(100%, calc(92svh * var(--proporcao))); min-width: min(100%, 22rem); }
-  .projeto--faixa:nth-child(even) .projeto__foto { justify-self: end; }
 
   /* Fileiras: a largura cresce conforme a proporção, então a altura da fila fica igual */
   .fileiras { --altura-fila: clamp(17rem, 30vw, 34rem); display: flex; flex-wrap: wrap; gap: var(--e4) var(--e3); }
   .faixas + .fileiras { margin-top: var(--e5); }
   .fileiras .projeto { flex: var(--proporcao) 1 calc(var(--altura-fila) * var(--proporcao)); max-width: calc(var(--altura-fila) * var(--proporcao) * 1.5); }
   .fileiras .projeto__texto { padding-top: var(--e2); }
+  /* Dois projetos: fotos grandes lado a lado, a segunda um degrau abaixo */
+  .fileiras--par .projeto { flex: var(--proporcao) 1 0; max-width: none; }
+  .fileiras--par .projeto + .projeto { margin-top: var(--e5); }
 }
-.fileiras h3 { font-size: 1.25rem; }
+.fileiras--par h3 { font-size: var(--texto-g); }
+.fileiras:not(.fileiras--par) h3 { font-size: 1.25rem; }
 
 /* --- 6. A oficina ----------------------------------------------------------- */
 
@@ -419,7 +403,6 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
 /* --- 7. Orçamento ------------------------------------------------------------ */
 
 .orcamento { display: grid; gap: var(--e4); padding: var(--e5) var(--margem); background: var(--verde-claro); }
-.orcamento__texto > p { margin-top: var(--e2); }
 .orcamento__direto { display: grid; justify-items: start; margin-top: var(--e3); }
 .orcamento__direto a { padding: 0.6rem 0; font-weight: 600; text-underline-offset: 0.3em; overflow-wrap: anywhere; }
 .formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); }
@@ -457,7 +440,7 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
 .ficha__palco .deslizante { padding: 0 var(--margem) var(--e1); }
 .ficha__palco .moldura { height: min(62svh, 123vw); }
 .ficha__texto { padding: var(--e4) var(--margem) var(--e5); }
-.ficha__texto h1 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); }
+.ficha__texto h1 { font-size: clamp(2rem, 1.6rem + 1.1vw, 2.7rem); }
 .ficha__local { margin-top: var(--e1); color: var(--grafite-suave); }
 .ficha__local:empty { display: none; }
 .ficha__descricao { margin-top: var(--e3); }
@@ -466,8 +449,7 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
 #pedir { margin-top: var(--e3); }
 .ficha__saida { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e3); }
 .corte { margin-top: var(--e5); }
-.corte h2 { font-size: var(--titulo-m); }
-.corte > p { margin: var(--e1) 0 var(--e3); }
+.corte h2 { margin-bottom: var(--e2); font-size: var(--texto-g); }
 .pecas--papel :is(.pecas__linha, .pecas__cor) { border-color: var(--linha); }
 .pecas--papel button.pecas__linha:hover { background: var(--verde-claro); }
 .pecas--papel .pecas__linha[aria-pressed="true"], .pecas--papel .pecas__linha[aria-pressed="true"]:hover { background: var(--verde); color: var(--papel); }
@@ -481,14 +463,14 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
   .ficha:not([data-sem-cena]) .moldura { height: 46svh; }
 }
 @media (min-width: 900px) {
-  .ficha[data-estado]:not([data-estado="erro"]) { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+  .ficha[data-estado]:not([data-estado="erro"]) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(24rem, 32vw, 32rem); align-items: start; }
   .ficha__palco {
     position: sticky; top: var(--topo);
     display: grid; grid-template-rows: minmax(0, 1fr) auto; height: calc(100svh - var(--topo)); min-height: 420px;
   }
   .ficha__palco .moldura { height: 100%; min-height: 0; }
   .ficha__palco .deslizante { padding-bottom: var(--e2); }
-  .ficha__texto { padding: var(--e5) var(--margem) var(--e6) clamp(2rem, 4vw, 4rem); }
+  .ficha__texto { padding: var(--e4) clamp(1.5rem, 2.5vw, 3rem) var(--e6); }
 }
 
 /* --- Rodapé ------------------------------------------------------------------- */
@@ -503,9 +485,14 @@ button.pecas__linha:hover { background: rgb(244 247 245 / 0.08); }
 .rodape a { padding: 0.55rem 0; text-decoration: none; overflow-wrap: anywhere; }
 .rodape a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
 @media (min-width: 700px) {
-  .rodape { grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); }
+  .rodape { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr); }
 }
 .sem-script { padding: var(--e3) var(--margem); }
+
+/* Aviso de quem abriu o arquivo com dois cliques (js/site/aviso-arquivo.js) */
+.aviso-arquivo { display: grid; gap: var(--e2); padding: var(--e6) var(--margem); }
+.aviso-arquivo h2 { max-width: 20ch; font-size: var(--titulo-m); }
+.aviso-arquivo pre { justify-self: start; max-width: 100%; margin: 0; padding: var(--e2); overflow-x: auto; background: var(--verde-claro); font: inherit; font-weight: 600; }
 
 /* Telas muito largas: as margens crescem e o conteúdo não se espalha demais */
 @media (min-width: 1600px) {

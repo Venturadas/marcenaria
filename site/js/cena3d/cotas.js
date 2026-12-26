@@ -5,10 +5,22 @@
    em pixels da tela. Assim a linha tem sempre a mesma espessura e o texto fica
    nítido, perto ou longe.
    ========================================================================== */
-import * as THREE from "/vendor/three/three.module.js";
+import * as THREE from "../../vendor/three/three.module.js";
 
 const AMARELO = "#f6c61b", GRAFITE = "#1c2624";
 const ALTURA_ROTULO = 26, AFASTAMENTO = 24, MARCA = 13;
+
+/** Afasta a linha de medida do objeto. Recebe as pontas na borda dele, em pixels, e
+    devolve as pontas da cota e a direção que aponta para fora. */
+export function tracarCota(a, b, centro) {
+  const comp = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  let fora = { x: -(b.y - a.y) / comp, y: (b.x - a.x) / comp };
+  if (((a.x + b.x) / 2 - centro.x) * fora.x + ((a.y + b.y) / 2 - centro.y) * fora.y < 0) fora = { x: -fora.x, y: -fora.y };
+  // Linha em pé afasta mais, porque a etiqueta é larga e encostaria no móvel.
+  const longe = AFASTAMENTO + Math.abs(fora.x) * (comp > 110 ? 20 : 0);
+  const levar = (p) => ({ x: p.x + fora.x * longe, y: p.y + fora.y * longe });
+  return { a: levar(a), b: levar(b), fora };
+}
 
 /** 1200 → "1.200 mm" */
 export const formatarMm = (v) => `${String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ".")} mm`;
@@ -28,7 +40,7 @@ export class Cotas {
     if (densidade !== this.densidade) { this.densidade = densidade; this.#limpar(); }
   }
 
-  /** medidas: [{ chave, a, b, centro, mm, forca }], com a, b e centro em pixels da tela. */
+  /** medidas: [{ chave, a, b, fora, mm, forca }], com a, b e fora vindos de tracarCota. */
   atualizar(medidas) {
     const usados = new Set(), ocupados = [];
     for (const m of medidas) {
@@ -41,14 +53,10 @@ export class Cotas {
     this.vazio = usados.size === 0;
   }
 
-  #desenhar(item, { a, b, centro, forca }, ocupados) {
+  #desenhar(item, { a, b, fora, forca }, ocupados) {
     const comprimento = Math.hypot(b.x - a.x, b.y - a.y);
     const dir = comprimento > 0.5 ? { x: (b.x - a.x) / comprimento, y: (b.y - a.y) / comprimento } : { x: 1, y: 0 };
-    // Perpendicular que aponta para fora do objeto.
-    let fora = { x: -dir.y, y: dir.x };
-    const meio = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-    if ((meio.x - centro.x) * fora.x + (meio.y - centro.y) * fora.y < 0) fora = { x: -fora.x, y: -fora.y };
-    const m = { x: meio.x + fora.x * AFASTAMENTO, y: meio.y + fora.y * AFASTAMENTO };
+    const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const angulo = Math.atan2(dir.y, dir.x);
 
     const [sombra, linha, marcaA, marcaB] = item.linhas;

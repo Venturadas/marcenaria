@@ -1,40 +1,54 @@
 /* ==========================================================================
-   CENA — junta tudo: foto → protótipo 3D → peças separadas com medidas.
+   CENA — da foto para a folha de projeto.
+
+   Roteiro (progresso p, de 0 a 1):
+     0.0  a foto real          0.2  vira papel e o móvel estufa para fora dele
+     0.4  gira até ficar de frente, a perna do L abre     0.6  a folha é traçada
+     0.8  o móvel pousa na folha com as cotas     1.0  as peças abrem e se destacam
 
    Como ler esta pasta:
      calibracao.js      de onde a foto foi tirada
      prototipo.js       desenho de cada tipo de peça (usa formas.js)
      materiais.js       laca, pedra, metal, a foto projetada e o ambiente de luz
-     separacao.js       para onde e quando cada peça anda
+     separacao.js       quanto e quando cada peça anda no final
      enquadramento.js   movimento da câmera
-     palco.js           fundo e sombra no chão
-     cotas.js           linhas amarelas de medida
-     cena.js            este arquivo: monta, anima, responde ao toque
+     palco.js           fundo verde e a foto impressa
+     leiaute.js         onde cada coisa fica na folha
+     folha.js           o papel, o traço, as cotas gerais e a legenda
+     cotas.js           cotas da peça selecionada
+     acabamento.js      oclusão de ambiente e qualidade conforme o aparelho
 
-   Tudo depende de um único número, o progresso `p` (0 a 1). A mesma posição da
-   rolagem dá sempre a mesma imagem, indo ou voltando.
+   A mesma posição da rolagem dá sempre a mesma imagem, indo ou voltando.
    ========================================================================== */
-import * as THREE from "/vendor/three/three.module.js";
+import * as THREE from "../../vendor/three/three.module.js";
 import { calcularCamera } from "./calibracao.js";
-import { modelarPeca } from "./prototipo.js";
+import { modelarPeca, donaDaCor } from "./prototipo.js";
 import { criarUniformesComuns, criarMaterial, criarMaterialDeArestas, criarAmbiente } from "./materiais.js";
 import { planejarSeparacao, suave } from "./separacao.js";
-import { Enquadramento, paraCena } from "./enquadramento.js";
-import { criarFundo, Chao } from "./palco.js";
-import { Cotas, formatarMm } from "./cotas.js";
+import { Enquadramento, limitar, paraCena } from "./enquadramento.js";
+import { criarFundo, FotoImpressa } from "./palco.js";
+import { diagramar } from "./leiaute.js";
+import { Folha, juntar, plantaDoProjeto } from "./folha.js";
+import { Acabamento } from "./acabamento.js";
+import { Cotas, formatarMm, tracarCota } from "./cotas.js";
 
-const DENSIDADE_MAX = 2;       // acima disso o olho não nota, mas o celular esquenta
-const FOTO_MAX = 2560;         // lado maior da textura
+const PAPEL_APAGADO = new THREE.Color().setRGB(0.84, 0.88, 0.86, THREE.LinearSRGBColorSpace);
+const FOTO_MAX = 3072;         // lado maior da textura
 const LIMIAR_ARRASTO = 7;      // px: menos que isso é clique
-const LIMITE_GIRO = { x: 0.85, y: 0.3 };
+const LIMITE_GIRO = { x: 0.6, y: 0.3 }; // radianos; mais que isso mostraria as costas da folha
+const PARALAXE = 0.045;        // giro que acompanha o mouse, para se notar o volume
+const RESPIRO = 1.1;           // metros entre a folha e o móvel antes de ele pousar
 
+/** opcoes: aoSelecionar(peca|null), aoMudarRotulos([{chave, texto}]) e, para testes,
+    qualidade (0, 1 ou 2) para travar o nível em vez de deixar automático. */
 export async function criarCena(canvas, projeto, opcoes = {}) {
   const renderizador = criarRenderizador(canvas); // sem WebGL, falha aqui
   try {
-    const imagem = await carregarImagem(projeto.foto.url);
+    const imagem = await carregarImagem(enderecoNoSite(projeto.foto.url), renderizador.capabilities.maxTextureSize);
     // A fonte do site precisa estar pronta antes de virar textura nos rótulos.
     await document.fonts?.load('640 14px "Archivo"', "0123456789 mm").catch(() => {});
     const cena = new Cena(canvas, renderizador, projeto, imagem, opcoes);
+    await cena.acabamento.preparar();
     // Compila os shaders antes de mostrar, para a primeira rolagem não engasgar.
     await renderizador.compileAsync(cena.cena, cena.quadro.camera);
     cena.iniciar();
@@ -47,8 +61,7 @@ export async function criarCena(canvas, projeto, opcoes = {}) {
 
 function criarRenderizador(canvas) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  r.toneMapping = THREE.NeutralToneMapping; // segura o brilho sem mudar a cor da laca
-  r.toneMappingExposure = 1;
+  r.toneMapping = THREE.NoToneMapping;      // o ajuste de tons é feito em materiais.js
   r.shadowMap.enabled = true;
   r.shadowMap.type = THREE.PCFShadowMap;
   r.shadowMap.autoUpdate = false;           // só refazemos quando uma peça se move
@@ -56,15 +69,21 @@ function criarRenderizador(canvas) {
   return r;
 }
 
-async function carregarImagem(url) {
+/* "/imagens/x.jpg" no cadastro quer dizer "a partir da raiz do SITE", que pode estar
+   numa subpasta do servidor. Este arquivo mora em js/cena3d/, dois níveis abaixo dela. */
+const RAIZ_DO_SITE = new URL("../../", import.meta.url);
+const enderecoNoSite = (url) => new URL(url.replace(/^\/+/, ""), RAIZ_DO_SITE).href;
+
+async function carregarImagem(url, limiteDaPlaca) {
   const img = new Image();
   img.src = url;
   await img.decode();
   const maior = Math.max(img.naturalWidth, img.naturalHeight);
-  if (maior <= FOTO_MAX) return img;
+  const teto = Math.min(FOTO_MAX, limiteDaPlaca);
+  if (maior <= teto) return img;
   const tela = document.createElement("canvas"); // foto enorme: reduz para caber na memória
-  tela.width = Math.round(img.naturalWidth * FOTO_MAX / maior);
-  tela.height = Math.round(img.naturalHeight * FOTO_MAX / maior);
+  tela.width = Math.round(img.naturalWidth * teto / maior);
+  tela.height = Math.round(img.naturalHeight * teto / maior);
   tela.getContext("2d").drawImage(img, 0, 0, tela.width, tela.height);
   return tela;
 }
@@ -72,8 +91,9 @@ async function carregarImagem(url) {
 class Cena {
   #alvo = 0; #p = 0;                         // para onde a rolagem pediu / onde estamos
   #arrastoAlvo = { x: 0, y: 0 }; #arrasto = { x: 0, y: 0 };
+  #mouse = { x: 0, y: 0 };
   #selecionada = null; #ultimaSelecionada = null; #destaque = 0;
-  #quadroPedido = 0; #ultimoTempo = 0; #pronta = false; #separacaoDesenhada = -1;
+  #quadroPedido = 0; #ultimoTempo = 0; #emMovimento = false; #pronta = false; 
   #giroPermitido = false; #rotulosAntes = "";
   #ouvintes = new AbortController();
 
@@ -86,16 +106,24 @@ class Cena {
     // O tamanho que vale é o da imagem carregada: já considera a foto girada do celular.
     const foto = { largura: imagem.naturalWidth || imagem.width, altura: imagem.naturalHeight || imagem.height };
     this.calibrada = calcularCamera({ cantos: projeto.cantos, medidas: projeto.medidas, foto });
-    this.quadro = new Enquadramento(this.calibrada, foto, projeto.pecas, projeto.medidas);
+    const { largura, altura, profundidade } = projeto.medidas;
+    this.quadro = new Enquadramento(this.calibrada, foto, new THREE.Vector3(...paraCena([largura / 2, altura / 2, profundidade / 2])));
     this.foto = foto;
 
     this.#prepararFoto(imagem);
     this.#montarPecas();
     this.#iluminar();
 
-    this.fundo = criarFundo(this.comuns);
-    this.chao = new Chao(this.pecas.length);
-    this.cena.add(this.fundo, this.chao.grupo);
+    this.acabamento = new Acabamento(renderizador, this.cena, this.quadro.camera, opcoes.qualidade);
+    this.sol.shadow.mapSize.setScalar(this.acabamento.sombra);
+    this.fundo = criarFundo(this.comuns.uCorPalco.value);
+
+    // O papel da foto fica logo atrás do ponto mais distante do móvel.
+    const frente = new THREE.Vector3(0, 0, -1).applyEuler(this.quadro.giroFoto);
+    const distancias = cantosDaCaixa(this.montado).map((c) => c.sub(this.quadro.olho).dot(frente));
+    this.comuns.uPapel.value = Math.max(...distancias) + 0.12;
+    this.impressa = new FotoImpressa(this.comuns, this.quadro, this.comuns.uPapel.value);
+    this.cena.add(this.fundo, this.impressa.grupo);
 
     this.movimentoReduzido = matchMedia("(prefers-reduced-motion: reduce)");
     this.#ouvir();
@@ -119,17 +147,29 @@ class Cena {
 
   #montarPecas() {
     const { pecas, medidas } = this.projeto;
-    const plano = planejarSeparacao(pecas, medidas);
-    const arestas = [];
+    // Eixo em que a perna do L abre. O lado depende de para onde ela olha hoje.
+    const perna = pecas.filter((q) => q.perna);
+    if (perna.length) {
+      const meio = media(perna.map((q) => q.x + q.largura / 2));
+      this.dobra = {
+        lado: meio > medidas.largura / 2 ? 1 : -1,
+        eixo: new THREE.Vector3(...paraCena([this.projeto.dobra?.x ?? Math.min(...perna.map((q) => q.x)), 0, this.projeto.dobra?.z ?? 0])),
+      };
+    }
+
+    const plano = planejarSeparacao(pecas);
+    const arestas = { corpo: [], perna: [] };
 
     this.pecas = pecas.map((peca, i) => {
       const uniformes = { uRecuo: { value: 0 }, uRealce: { value: 0 } };
       const grupo = new THREE.Group();
+      grupo.matrixAutoUpdate = false; // a posição vem pronta de #moverPecas
       const caixa = new THREE.Box3();
       for (const [nome, geometria] of modelarPeca(peca, pecas)) {
-        const malha = new THREE.Mesh(geometria, criarMaterial(nome, peca, this.comuns, uniformes));
+        const malha = new THREE.Mesh(geometria, criarMaterial(nome, donaDaCor(nome, peca, pecas), this.comuns, uniformes));
         malha.castShadow = malha.receiveShadow = true;
         malha.userData.item = i;
+        malha.frustumCulled = false; // o relevo muda a forma no shader, fora desta conta
         geometria.computeBoundingBox();
         caixa.union(geometria.boundingBox);
         grupo.add(malha);
@@ -138,45 +178,44 @@ class Cena {
       // que outra (já apagada) esteja na frente.
       grupo.children[0].onBeforeRender = () => { if (this.#selecionada === peca) this.renderizador.clearDepth(); };
       this.cena.add(grupo);
-      arestas.push(...arestasDoBloco(peca));
-      return {
-        peca, grupo, uniformes, caixa,
-        deslocamento: new THREE.Vector3(...paraCena(plano[i].deslocamento)),
-        inicio: plano[i].inicio, fim: plano[i].fim,
-        caixaAtual: caixa.clone(),
-      };
+      arestas[peca.perna ? "perna" : "corpo"].push(...arestasDoBloco(peca));
+      return { peca, grupo, uniformes, caixa, ...plano[i], ...eixosDaPeca(peca, plano[i].giro, this.dobra?.lado) };
     });
 
     this.montado = this.pecas.reduce((v, i) => v.union(i.caixa), new THREE.Box3());
-    this.volume = this.montado.clone();
     this.comuns.uFaixa.value.set(this.montado.min.x, this.montado.max.x - this.montado.min.x);
 
-    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(arestas, 3));
-    this.arestas = new THREE.LineSegments(g, criarMaterialDeArestas(this.comuns));
-    this.arestas.frustumCulled = false;
+    this.arestas = new THREE.Group();
+    for (const [nome, pontos] of Object.entries(arestas)) {
+      const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pontos, 3));
+      const linhas = new THREE.LineSegments(g, criarMaterialDeArestas(this.comuns));
+      linhas.frustumCulled = false; linhas.matrixAutoUpdate = false; linhas.name = nome;
+      this.arestas.add(linhas);
+    }
     this.cena.add(this.arestas);
   }
 
   #iluminar() {
     this.ambiente = criarAmbiente(this.renderizador);
     this.cena.environment = this.ambiente.texture;
-    this.cena.environmentIntensity = 0.62;
+    this.cena.environmentIntensity = 0.56;
 
-    const fim = this.pecas.reduce((v, i) => v.union(i.caixa.clone().translate(i.deslocamento)), this.montado.clone());
-    const esfera = fim.getBoundingSphere(new THREE.Sphere());
-    const sol = new THREE.DirectionalLight("#fff3e0", 2.1);
-    sol.position.copy(esfera.center).add(new THREE.Vector3(-0.55, 0.95, 0.9).normalize().multiplyScalar(esfera.radius * 2));
-    sol.target.position.copy(esfera.center);
+    const sol = new THREE.DirectionalLight("#fff8ee", 1.75);
     sol.castShadow = true;
-    sol.shadow.mapSize.set(2048, 2048);
-    sol.shadow.radius = 5;
+    sol.shadow.radius = 9;
     sol.shadow.normalBias = 0.012;
-    Object.assign(sol.shadow.camera, {
-      left: -esfera.radius, right: esfera.radius, top: esfera.radius, bottom: -esfera.radius,
-      near: 0.1, far: esfera.radius * 4,
-    });
     this.sol = sol;
     this.cena.add(sol, sol.target);
+  }
+
+  /* A luz cobre exatamente a cena final, para a sombra não gastar resolução à toa. */
+  #apontarLuz(pontos) {
+    const { center, radius } = new THREE.Box3().setFromPoints(pontos).getBoundingSphere(new THREE.Sphere());
+    const { sol } = this;
+    sol.position.copy(center).add(new THREE.Vector3(-0.3, 0.5, 1).normalize().multiplyScalar(radius * 2));
+    sol.target.position.copy(center);
+    Object.assign(sol.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius, near: 0.1, far: radius * 4 });
+    sol.shadow.camera.updateProjectionMatrix();
   }
 
   /* Mapa de profundidade visto de onde a foto foi tirada, com o móvel montado.
@@ -202,10 +241,11 @@ class Cena {
     this.alvoProfundidade?.dispose();
     const alvo = new THREE.WebGLRenderTarget(l, a, { depthTexture: new THREE.DepthTexture(l, a, THREE.UnsignedIntType) });
     const material = new THREE.MeshBasicMaterial();
-    const visiveis = [this.fundo, this.chao.grupo, this.arestas];
+    const visiveis = [this.fundo, this.impressa.grupo, this.arestas, this.folha.grupo,
+      ...this.pecas.flatMap((i) => i.grupo.children.filter((m) => m.material.defines.SEM_FOTO !== undefined))];
     const antes = visiveis.map((o) => o.visible);
     visiveis.forEach((o) => { o.visible = false; });
-    this.pecas.forEach((i) => i.grupo.position.set(0, 0, 0));
+    this.pecas.forEach((i) => { i.grupo.matrix.identity(); i.grupo.matrixWorldNeedsUpdate = true; });
     this.cena.overrideMaterial = material;
     r.setRenderTarget(alvo);
     r.clear();
@@ -219,9 +259,9 @@ class Cena {
   }
 
   iniciar() {
+    this.redimensionar(); // agora que a oclusão existe, acerta o tamanho dela
     this.#medirProfundidade();
     this.#pronta = true;
-    this.#separacaoDesenhada = -1;
     this.#pedirQuadro();
   }
 
@@ -258,15 +298,62 @@ class Cena {
   redimensionar() {
     const l = this.canvas.clientWidth, a = this.canvas.clientHeight;
     if (!l || !a) return;
-    const densidade = Math.min(devicePixelRatio || 1, DENSIDADE_MAX);
+    const { densidade } = this.acabamento;
     this.largura = l; this.altura = a;
     this.renderizador.setPixelRatio(densidade);
     this.renderizador.setSize(l, a, false);
+    this.acabamento.redimensionar(l, a);
     this.quadro.redimensionar(l, a);
     this.cotas.redimensionar(l, a, densidade);
-    this.fundo.material.uniforms.uEscala.value.copy(this.quadro.escalaFoto);
+    this.#montarFolha();
     // Desenha já: mudar o tamanho apaga o canvas e esperar um quadro piscaria.
     if (this.#pronta) this.#desenhar();
+  }
+
+  /* A folha depende do formato da tela (deitada ou em pé) e do tamanho da letra, então
+     é refeita quando a tela muda. As poses da câmera vêm em seguida. */
+  #montarFolha() {
+    const { projeto, impressa, foto } = this;
+    this.destinoPerna = { x: 0, y: 0 };
+    const vista = (i) => {
+      const c = blocoDaPeca(i.peca).applyMatrix4(this.#matrizDaPeca(i, 1, 0));
+      return { peca: i.peca, x0: c.min.x * 1000, x1: c.max.x * 1000, y0: c.min.y * 1000, y1: c.max.y * 1000 };
+    };
+    const vistas = this.pecas.map(vista);
+    const corpo = juntar(vistas.filter((v) => !v.peca.perna));
+    const torneira = this.pecas.find((i) => i.peca.detalhe === "CUBA");
+    if (torneira) corpo.y1 = Math.max(corpo.y1, torneira.caixa.max.y * 1000);
+    const perna = this.dobra ? juntar(vistas.filter((v) => v.peca.perna)) : null;
+    const planta = plantaDoProjeto(projeto.pecas);
+    const d = diagramar({
+      corpo, perna, planta: { l: planta.x1 - planta.x0, a: planta.z1 - planta.z0 },
+      proporcaoFoto: foto.largura / foto.altura, tela: this,
+    });
+    if (perna) this.destinoPerna = { x: (d.perna.x - perna.x0) / 1000, y: (d.perna.y - perna.y0) / 1000 };
+
+    if (this.folha) { this.cena.remove(this.folha.grupo); this.folha.destruir(); }
+    const pixelsPorMm = Math.min(this.largura / (d.papel.x1 - d.papel.x0), this.altura / (d.papel.y1 - d.papel.y0));
+    this.folha = new Folha({
+      d, projeto, vistas: this.pecas.map(vista),
+      densidadeTexto: pixelsPorMm * Math.max(2, this.acabamento.densidade),
+    });
+    this.cena.add(this.folha.grupo);
+    this.zFolha = this.montado.min.z - 0.012;
+    this.lugarDaFoto = { posicao: new THREE.Vector3(d.foto.x / 1000, d.foto.y / 1000, 0.012), altura: d.foto.altura / 1000 };
+
+    const pontos = (abrir, separar) => this.pecas.flatMap((i) =>
+      cantosDaCaixa(i.caixa).map((c) => c.applyMatrix4(this.#matrizDaPeca(i, abrir, separar))));
+    const montado = pontos(0, 0), aberto = pontos(1, 0), separado = pontos(1, 1);
+    const papel = this.folha.cantos(this.zFolha);
+    this.quadro.definirPoses([
+      { quando: 0.2, daFoto: 0.72, emVolta: 0, deCima: 6, lente: 40, cantos: impressa.cantos(), folga: 0.07 },
+      { quando: 0.33, daFoto: 0.38, emVolta: -10, deCima: 7, lente: 30, cantos: [...impressa.cantos(), ...montado], folga: 0.04 },
+      { quando: 0.47, emVolta: -9, deCima: 5, lente: 24, cantos: aberto, folga: 0.09 },
+      { quando: 0.63, emVolta: -19, deCima: 9, lente: 21, cantos: [...this.folha.cantos(this.zFolha - RESPIRO), ...aberto], folga: 0.02 },
+      { quando: 0.8, emVolta: -4, deCima: 2.5, lente: 13, cantos: papel, folga: 0.02 },
+      { quando: 1, emVolta: -12, deCima: 3, lente: 15, cantos: [...papel, ...separado], folga: 0.02 },
+    ]);
+    this.#apontarLuz([...papel, ...separado]);
   }
 
   destruir() {
@@ -277,8 +364,10 @@ class Cena {
     for (const { grupo } of this.pecas) {
       for (const m of grupo.children) { m.geometry.dispose(); m.material.dispose(); }
     }
-    for (const m of [this.arestas, this.fundo]) { m.geometry.dispose(); m.material.dispose(); }
-    this.chao.destruir();
+    for (const m of [...this.arestas.children, this.fundo]) { m.geometry.dispose(); m.material.dispose(); }
+    this.impressa.destruir();
+    this.folha.destruir();
+    this.acabamento.destruir();
     this.cotas.destruir();
     this.comuns.uFoto.value.dispose();
     this.alvoProfundidade?.depthTexture.dispose();
@@ -299,7 +388,8 @@ class Cena {
 
   #passo(agora) {
     this.#quadroPedido = 0;
-    const dt = Math.min((agora - this.#ultimoTempo) / 1000, 0.05);
+    const intervalo = agora - this.#ultimoTempo;
+    const dt = Math.min(intervalo / 1000, 0.05);
     this.#ultimoTempo = agora;
     // Aproxima uma fração da distância que falta; o resultado independe da
     // velocidade da tela (60 ou 120 quadros por segundo).
@@ -310,84 +400,131 @@ class Cena {
     };
     const alvoDestaque = this.#selecionada ? 1 : 0;
     this.#p = seguir(this.#p, this.#alvo, 0.11);
-    this.#arrasto.x = seguir(this.#arrasto.x, this.#arrastoAlvo.x, 0.08);
-    this.#arrasto.y = seguir(this.#arrasto.y, this.#arrastoAlvo.y, 0.08);
+    const giroAlvo = { x: this.#arrastoAlvo.x + this.#mouse.x, y: this.#arrastoAlvo.y + this.#mouse.y };
+    this.#arrasto.x = seguir(this.#arrasto.x, giroAlvo.x, 0.1);
+    this.#arrasto.y = seguir(this.#arrasto.y, giroAlvo.y, 0.1);
     this.#destaque = seguir(this.#destaque, alvoDestaque, 0.09);
     this.#desenhar();
 
-    if (this.#p !== this.#alvo || this.#destaque !== alvoDestaque ||
-      this.#arrasto.x !== this.#arrastoAlvo.x || this.#arrasto.y !== this.#arrastoAlvo.y) this.#pedirQuadro();
+    // Só vale medir quadros emendados; o intervalo após uma pausa não diz nada.
+    if (this.#emMovimento && this.acabamento.medir(intervalo)) this.#baixarQualidade();
+    this.#emMovimento = this.#p !== this.#alvo || this.#destaque !== alvoDestaque ||
+      this.#arrasto.x !== giroAlvo.x || this.#arrasto.y !== giroAlvo.y;
+    if (this.#emMovimento) this.#pedirQuadro();
+  }
+
+  #baixarQualidade() {
+    this.sol.shadow.mapSize.setScalar(this.acabamento.sombra);
+    this.sol.shadow.map?.dispose();
+    this.sol.shadow.map = null;
+    this.renderizador.shadowMap.needsUpdate = true;
+    this.redimensionar();
   }
 
   /* Linha do tempo: cada efeito é uma curva de p, com início e fim próprios. */
   #desenhar() {
-    const p = this.#p, r = this.renderizador;
-    this.comuns.uSolta.value = suave(0.08, 0.2, p);
-    this.comuns.uVarredura.value = p <= 0.2 ? -1 : -0.06 + 1.12 * suave(0.2, 0.5, p);
-    this.fundo.material.uniforms.uEscurecer.value = suave(0.02, 0.17, p);
-    this.arestas.visible = p > 0.08 && p < 0.58;
+    const p = this.#p, u = this.comuns;
+    // Da foto ao papel, e do papel ao volume.
+    this.fundo.material.uniforms.uLuz.value = suave(0.02, 0.2, p);
+    u.uSolta.value = suave(0.02, 0.16, p);
+    u.uRelevo.value = 0.02 + 0.98 * suave(0.1, 0.31, p);
+    u.uCresce.value = 3 * suave(0.12, 0.26, p);
+    u.uVarredura.value = p <= 0.26 ? -1 : -0.06 + 1.12 * suave(0.26, 0.47, p);
+    this.arestas.visible = p > 0.26 && p < 0.55;
+    this.impressa.atualizar({
+      margem: suave(0.005, 0.1, p),
+      esmaecer: suave(0.12, 0.3, p) * (1 - suave(0.46, 0.58, p)),
+      voo: suave(0.42, 0.62, p),
+      destino: this.#fotoNaFolha(p),
+    });
 
-    this.#moverPecas(Math.min(Math.max((p - 0.6) / 0.37, 0), 1));
-    this.quadro.posicionar(p, this.pontosDoVolume, this.#arrasto);
+    // Folha: sobe, é traçada, recebe o móvel.
+    this.folha.atualizar({
+      subir: suave(0.45, 0.62, p), z: this.#zDaFolha(p),
+      traco: suave(0.54, 0.79, p), texto: suave(0.7, 0.8, p),
+      etiquetas: suave(0.7, 0.8, p) * (1 - this.#destaque), // saem para as da peça escolhida
+      sombra: suave(0.56, 0.72, p),
+    });
+    this.#moverPecas(suave(0.31, 0.47, p), limitar(Math.max(0, (p - 0.82) / 0.17), 1));
+    const solto = suave(0.35, 0.5, p);
+    this.quadro.posicionar(p, { x: this.#arrasto.x * solto, y: this.#arrasto.y * solto });
 
+    // Seleção: as outras peças clareiam até quase sumir no papel, ou no palco escuro.
+    u.uCorRecuo.value.copy(u.uCorPalco.value).lerp(PAPEL_APAGADO, suave(0.5, 0.62, p));
     for (const i of this.pecas) {
       const escolhida = i.peca === (this.#selecionada || this.#ultimaSelecionada);
-      const forca = this.#destaque * this.comuns.uSolta.value;
+      const forca = this.#destaque * u.uSolta.value;
       i.uniformes.uRecuo.value = escolhida ? 0 : forca;
       i.uniformes.uRealce.value = escolhida ? forca : 0;
     }
 
-    const montadoY = Math.min(0, this.montado.min.y);
-    this.chao.atualizar(r, this.pecas.map((i) => i.caixaAtual), this.volume,
-      Math.min(montadoY, this.volume.min.y), suave(0.1, 0.3, p));
-    r.clear();
-    r.render(this.cena, this.quadro.camera);
-
+    // A oclusão entra junto com o volume: a foto já tem as sombras dela.
+    this.acabamento.desenhar(suave(0.16, 0.4, p));
     this.#medir(p);
-    if (!this.cotas.vazio) r.render(this.cotas.cena, this.cotas.camera);
+    if (!this.cotas.vazio) this.renderizador.render(this.cotas.cena, this.cotas.camera);
   }
 
-  #moverPecas(fase) {
-    if (fase === this.#separacaoDesenhada) return;
-    this.#separacaoDesenhada = fase;
-    this.volume.makeEmpty();
-    this.pontosDoVolume = [];
+  /* A folha nasce afastada, para se ver o traço, e encosta no móvel quando ele "pousa". */
+  #zDaFolha(p) { return this.zFolha - RESPIRO * (1 - suave(0.64, 0.79, p)); }
+
+  /* Lugar da foto presa, acompanhando a folha. */
+  #fotoNaFolha(p) {
+    const { posicao, altura } = this.lugarDaFoto;
+    return { altura, posicao: posicao.clone().add(new THREE.Vector3(0, 0, this.#zDaFolha(p))) };
+  }
+
+  /* Posição de uma peça: abrir = quanto a perna do L já girou; separar = quanto ela já
+     se destacou. Primeiro o movimento próprio, depois o da perna inteira. */
+  #matrizDaPeca(i, abrir, separar) {
+    const t = suave(i.inicio, i.fim, separar);
+    const m = new THREE.Matrix4();
+    if (i.peca.perna) m.copy(this.#matrizDaPerna(abrir));
+    if (t === 0) return m;
+    const andar = i.frente.clone().multiplyScalar(i.avanco / 1000 * t).setY(i.sobe / 1000 * t);
+    m.multiply(new THREE.Matrix4().makeTranslation(andar));
+    if (i.giro) {
+      m.multiply(new THREE.Matrix4().makeTranslation(i.dobradica))
+        .multiply(new THREE.Matrix4().makeRotationY(i.giro * t))
+        .multiply(new THREE.Matrix4().makeTranslation(i.dobradica.clone().negate()));
+    }
+    return m;
+  }
+
+  #matrizDaPerna(abrir) {
+    const { eixo, lado } = this.dobra, { x, y } = this.destinoPerna;
+    return new THREE.Matrix4().makeTranslation(x * abrir, y * abrir, 0)
+      .multiply(new THREE.Matrix4().makeTranslation(eixo))
+      .multiply(new THREE.Matrix4().makeRotationY(lado * Math.PI / 2 * abrir))
+      .multiply(new THREE.Matrix4().makeTranslation(eixo.clone().negate()));
+  }
+
+  #moverPecas(abrir, separar) {
     for (const i of this.pecas) {
-      i.grupo.position.copy(i.deslocamento).multiplyScalar(suave(i.inicio, i.fim, fase));
-      i.caixaAtual.copy(i.caixa).translate(i.grupo.position);
-      this.volume.union(i.caixaAtual);
-      this.pontosDoVolume.push(...cantosDaCaixa(i.caixaAtual));
+      i.grupo.matrix.copy(this.#matrizDaPeca(i, abrir, separar));
+      i.grupo.matrixWorldNeedsUpdate = true;
+    }
+    for (const a of this.arestas.children) {
+      if (a.name === "perna" && this.dobra) { a.matrix.copy(this.#matrizDaPerna(abrir)); a.matrixWorldNeedsUpdate = true; }
     }
     this.renderizador.shadowMap.needsUpdate = true;
   }
 
   /* ---------- Medidas ---------- */
 
+  /* As cotas gerais são da folha. Aqui ficam só as da peça escolhida: L, A e P nela mesma. */
   #medir(p) {
-    const aparece = suave(0.44, 0.56, p), lista = [];
-    const { largura, altura, profundidade } = this.projeto.medidas;
-    const naTela = (v) => {
-      const q = v.clone().project(this.quadro.camera);
-      return { x: (q.x + 1) / 2 * this.largura, y: (1 - q.y) / 2 * this.altura };
-    };
-    const cotar = (prefixo, volume, base, valores, forca) => {
-      if (forca < 0.01) return;
-      for (const e of escolherArestas(volume, base, naTela)) {
-        lista.push({ chave: `${prefixo}-${e.eixo}`, ...e, mm: valores[e.eixo], forca });
-      }
-    };
-
-    // Do móvel inteiro: tamanho de referência, encostado no volume atual.
-    const ref = new THREE.Box3(new THREE.Vector3(...paraCena([0, 0, profundidade])), new THREE.Vector3(...paraCena([largura, altura, 0])));
-    cotar("geral", this.volume, ref, [largura, altura, profundidade], aparece * (1 - this.#destaque));
-
-    // Da peça escolhida: na própria peça, onde ela estiver.
+    const lista = [];
     const item = this.pecas.find((i) => i.peca === (this.#selecionada || this.#ultimaSelecionada));
-    if (item && this.#destaque > 0.01) {
-      const q = item.peca, d = item.grupo.position;
-      const caixa = new THREE.Box3(new THREE.Vector3(...paraCena([q.x, q.y, q.z + q.profundidade])),
-        new THREE.Vector3(...paraCena([q.x + q.largura, q.y + q.altura, q.z]))).translate(d);
-      cotar("peca", caixa, caixa, [q.largura, q.altura, q.profundidade], this.#destaque * suave(0.2, 0.4, p));
+    const forca = this.#destaque * suave(0.4, 0.5, p);
+    if (item && forca > 0.01) {
+      const naTela = (v) => {
+        const q = v.applyMatrix4(item.grupo.matrix).project(this.quadro.camera);
+        return { x: (q.x + 1) / 2 * this.largura, y: (1 - q.y) / 2 * this.altura };
+      };
+      const { peca } = item, valores = [peca.largura, peca.altura, peca.profundidade];
+      for (const e of escolherArestas(blocoDaPeca(peca), naTela)) {
+        lista.push({ chave: `peca-${e.eixo}`, ...e, mm: valores[e.eixo], forca });
+      }
     }
     this.cotas.atualizar(lista);
 
@@ -409,7 +546,17 @@ class Cena {
       inicio = { x: e.clientX, y: e.clientY, giro: { ...this.#arrastoAlvo }, arrastou: false };
     }, { signal });
 
+    canvas.addEventListener("pointerleave", () => { this.#mouse = { x: 0, y: 0 }; this.#pedirQuadro(); }, { signal });
+
     canvas.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse" && !this.movimentoReduzido.matches && this.#p > 0.3) {
+        const q = canvas.getBoundingClientRect();
+        this.#mouse = {
+          x: ((e.clientX - q.left) / q.width - 0.5) * -2 * PARALAXE,
+          y: ((e.clientY - q.top) / q.height - 0.5) * -1.2 * PARALAXE,
+        };
+        this.#pedirQuadro();
+      }
       if (!inicio) { if (e.pointerType === "mouse") this.#mostrarCursor(e); return; }
       const dx = e.clientX - inicio.x, dy = e.clientY - inicio.y;
       if (!inicio.arrastou && Math.hypot(dx, dy) > LIMIAR_ARRASTO) {
@@ -417,7 +564,6 @@ class Cena {
         if (this.#giroPermitido) { canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing"; }
       }
       if (!inicio.arrastou || !this.#giroPermitido) return;
-      const limitar = (v, max) => Math.min(Math.max(v, -max), max);
       this.#arrastoAlvo = {
         x: limitar(inicio.giro.x - dx * 0.006, LIMITE_GIRO.x),
         // No toque o vertical pertence à rolagem da página.
@@ -473,45 +619,76 @@ function cantosDaCaixa({ min, max }) {
   return c;
 }
 
+/* A peça como bloco simples, nas medidas do cadastro, em metros. */
+const blocoDaPeca = (q) => new THREE.Box3(
+  new THREE.Vector3(...paraCena([q.x, q.y, q.z + q.profundidade])),
+  new THREE.Vector3(...paraCena([q.x + q.largura, q.y + q.altura, q.z])));
+
+/* Direção para onde a peça olha e a linha da dobradiça, no móvel montado. `lado` diz
+   de que lado do corpo está a perna do L: 1 = direita, e então ela olha para a esquerda. */
+function eixosDaPeca(q, giro, lado) {
+  if (!q.perna) {
+    const x = giro > 0 ? q.x + q.largura : q.x;
+    return { frente: new THREE.Vector3(0, 0, 1), dobradica: new THREE.Vector3(...paraCena([x, 0, q.z + q.profundidade])) };
+  }
+  const x = lado > 0 ? q.x + q.largura : q.x, z = (giro > 0) === (lado > 0) ? q.z : q.z + q.profundidade;
+  return { frente: new THREE.Vector3(-lado, 0, 0), dobradica: new THREE.Vector3(...paraCena([x, 0, z])) };
+}
+
 /* As 12 arestas de uma peça montada, em pares de pontos. */
 function arestasDoBloco(q) {
-  const c = cantosDaCaixa(new THREE.Box3(new THREE.Vector3(...paraCena([q.x, q.y, q.z + q.profundidade])),
-    new THREE.Vector3(...paraCena([q.x + q.largura, q.y + q.altura, q.z]))));
+  const c = cantosDaCaixa(blocoDaPeca(q));
   // O índice do canto tem um bit por eixo; aresta = dois cantos que diferem em um bit.
   const pontos = [];
   for (let i = 0; i < 8; i++) for (const bit of [1, 2, 4]) if (!(i & bit)) pontos.push(...c[i], ...c[i | bit]);
   return pontos;
 }
 
-/* Escolhe, para cada eixo, em qual das 4 arestas paralelas do volume a cota fica
-   melhor: sempre no contorno (nunca por cima do móvel), de preferência embaixo.
-   Devolve pontos na tela. `base` diz onde a medida começa e termina. */
-function escolherArestas(volume, base, naTela) {
-  const cantos = cantosDaCaixa(volume).map(naTela);
-  const centro = {
-    x: cantos.reduce((s, c) => s + c.x, 0) / 8,
-    y: cantos.reduce((s, c) => s + c.y, 0) / 8,
-  };
+/* Escolhe, para cada eixo, em qual das 4 arestas paralelas do bloco a cota fica melhor:
+   onde a linha não passe por cima da peça nem de outra cota, de preferência embaixo. */
+function escolherArestas(bloco, naTela) {
+  const cantos = cantosDaCaixa(bloco).map(naTela), silhueta = contorno(cantos);
+  const centro = { x: media(cantos.map((c) => c.x)), y: media(cantos.map((c) => c.y)) };
+  const tracadas = [];
   return [0, 1, 2].map((eixo) => {
     const [u, v] = [0, 1, 2].filter((e) => e !== eixo);
     let melhor = null;
     for (const lu of ["min", "max"]) for (const lv of ["min", "max"]) {
       const ponta = (lado) => {
         const q = new THREE.Vector3();
-        q.setComponent(eixo, base[lado].getComponent(eixo));
-        q.setComponent(u, volume[lu].getComponent(u));
-        q.setComponent(v, volume[lv].getComponent(v));
+        q.setComponent(eixo, bloco[lado].getComponent(eixo));
+        q.setComponent(u, bloco[lu].getComponent(u));
+        q.setComponent(v, bloco[lv].getComponent(v));
         return naTela(q);
       };
-      const a = ponta("min"), b = ponta("max");
-      const dx = b.x - a.x, dy = b.y - a.y, comp = Math.hypot(dx, dy) || 1;
-      // Está no contorno se todos os cantos ficam do mesmo lado da linha.
-      const lados = cantos.map((c) => ((c.x - a.x) * dy - (c.y - a.y) * dx) / comp);
-      const atravessa = Math.min(Math.max(...lados), Math.max(...lados.map((d) => -d)));
-      const embaixo = (a.y + b.y) / 2 - centro.y;
-      const nota = -Math.max(atravessa, 0) * 10 + (eixo === 1 ? ((a.x + b.x) / 2 - centro.x) * -0.2 : embaixo);
-      if (!melhor || nota > melhor.nota) melhor = { nota, eixo, a, b, centro };
+      const linha = tracarCota(ponta("min"), ponta("max"), centro);
+      const pontos = Array.from({ length: 9 }, (_, i) => (
+        { x: linha.a.x + (linha.b.x - linha.a.x) * i / 8, y: linha.a.y + (linha.b.y - linha.a.y) * i / 8 }));
+      const ruins = pontos.filter((q) => estaDentro(q, silhueta) || tracadas.some((o) => Math.hypot(o.x - q.x, o.y - q.y) < 24)).length;
+      const lado = eixo === 1 ? (centro.x - linha.a.x) * 0.2 : linha.a.y + linha.b.y - 2 * centro.y;
+      const nota = lado - ruins * 600;
+      if (!melhor || nota > melhor.nota) melhor = { nota, eixo, pontos, ...linha };
     }
+    tracadas.push(...melhor.pontos);
     return melhor;
   });
 }
+
+const media = (v) => v.reduce((s, n) => s + n, 0) / v.length;
+
+/* Contorno convexo de um grupo de pontos (algoritmo da cadeia monótona). */
+function contorno(pontos) {
+  const p = [...pontos].sort((a, b) => a.x - b.x || a.y - b.y);
+  const metade = (lista) => {
+    const c = [];
+    for (const q of lista) {
+      while (c.length > 1 && vira(c[c.length - 2], c[c.length - 1], q) <= 0) c.pop();
+      c.push(q);
+    }
+    c.pop();
+    return c;
+  };
+  return [...metade(p), ...metade(p.reverse())];
+}
+const vira = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+const estaDentro = (q, c) => c.every((a, i) => vira(a, c[(i + 1) % c.length], q) >= 0);

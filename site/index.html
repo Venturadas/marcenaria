@@ -6,16 +6,20 @@
   <title>Móveis planejados com protótipo 3D</title>
   <meta name="description" content="Marcenaria de móveis planejados. Você vê o móvel em 3D antes do corte, com a medida de cada peça. Conheça os projetos e peça um orçamento.">
   <meta name="theme-color" content="#12332c">
-  <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/site.css">
-  <script type="module" src="/js/site/inicio.js"></script>
+  <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script defer src="js/site/aviso-arquivo.js"></script>
+  <script defer src="vendor/gsap/gsap.min.js"></script>
+  <script defer src="vendor/gsap/ScrollTrigger.min.js"></script>
+  <script defer src="vendor/lenis/lenis.min.js"></script>
+  <script type="module" src="js/site/inicio.js"></script>
 </head>
 <body>
   <a class="pular" href="#fazemos">Pular a apresentação em 3D</a>
 
   <header class="topo">
-    <a class="topo__nome" href="/" data-marca="nome">Marcenaria</a>
+    <a class="topo__nome" href="index.html" data-marca="nome">Marcenaria</a>
     <button class="topo__abrir" id="abrir-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     <nav class="topo__menu" id="menu" aria-label="Principal">
       <a href="#fazemos">O que fazemos</a>
@@ -43,46 +47,33 @@
           <div class="deslizante" id="deslizante" hidden></div>
         </div>
 
-        <div class="abertura__textos">
-          <div class="etapa etapa--1">
-            <h1>Seu móvel pronto em 3D antes do primeiro corte</h1>
-            <div class="etapa__resto">
-              <p id="convite" role="status">Carregando o projeto em destaque…</p>
-              <div class="etapa__acoes">
-                <a class="botao botao--claro" href="#orcamento">Pedir orçamento</a>
-                <button class="botao botao--contorno" id="tentar" type="button" hidden>Tentar de novo</button>
-              </div>
-            </div>
+        <div class="abertura__inicio">
+          <h1>Seu móvel em 3D antes do primeiro corte</h1>
+          <p id="convite" role="status">Carregando…</p>
+          <div class="abertura__acoes">
+            <a class="botao botao--claro" href="#orcamento">Pedir orçamento</a>
+            <button class="botao botao--contorno" id="tentar" type="button" hidden>Tentar de novo</button>
           </div>
+        </div>
 
-          <div class="etapa etapa--2">
-            <h2>A foto vira protótipo</h2>
-            <p>O mesmo móvel, redesenhado em 3D com as suas medidas.</p>
-            <dl class="cotas" id="cotas"></dl>
-          </div>
+        <!-- No celular o nome da etapa aparece aqui; no computador, na régua embaixo -->
+        <p class="abertura__etapa" id="nome-etapa" aria-hidden="true"></p>
 
-          <div class="etapa etapa--3">
-            <h2>Girando, aparece o que a foto esconde</h2>
-            <p>A profundidade dos armários, as laterais e o encontro de um módulo com o outro.</p>
-          </div>
-
-          <div class="etapa etapa--4">
-            <h2 id="titulo-pecas">Cada peça tem a sua medida</h2>
-            <p class="etapa__dica">Escolha uma peça na lista ou toque nela no desenho.</p>
-            <div class="pecas" id="pecas" role="region" aria-labelledby="titulo-pecas"></div>
-            <a class="etapa__ver" id="ver-projeto" href="#projetos">Ver o projeto completo</a>
-          </div>
+        <div class="abertura__pecas" id="fita">
+          <div class="pecas pecas--fita" id="pecas" role="region" aria-label="Peças do móvel"></div>
+          <a class="abertura__ver" id="ver-projeto" href="#projetos">Lista de corte</a>
         </div>
 
         <!-- É uma sequência de verdade, então vale mostrar em que ponto ela está -->
         <nav class="passos" id="passos" aria-label="Etapas da apresentação">
           <ol>
-            <li><button type="button" data-passo="0">Foto</button></li>
-            <li><button type="button" data-passo="1">Protótipo</button></li>
-            <li><button type="button" data-passo="2">Giro</button></li>
-            <li><button type="button" data-passo="3">Peças</button></li>
+            <li><button type="button" data-passo="0"><span>Foto</span></button></li>
+            <li><button type="button" data-passo="1"><span>Saindo da foto</span></button></li>
+            <li><button type="button" data-passo="2"><span>De frente</span></button></li>
+            <li><button type="button" data-passo="3"><span>Na folha</span></button></li>
+            <li><button type="button" data-passo="4"><span>Peça por peça</span></button></li>
           </ol>
-          <a href="#fazemos">Pular a apresentação</a>
+          <a href="#fazemos">Pular</a>
         </nav>
       </div>
     </section>
@@ -90,55 +81,46 @@
     <!-- 2. O QUE FAZEMOS: seis móveis desenhados na mesma escala, sobre o mesmo piso.
          Os desenhos são gerados em js/site/comodos.js. -->
     <section class="fazemos" id="fazemos" tabindex="-1" aria-labelledby="titulo-fazemos">
-      <div class="fazemos__cabeca">
-        <h2 id="titulo-fazemos">Um móvel para cada parede da casa</h2>
-        <p>Cada ambiente pede uma solução. Os desenhos são exemplos do que fazemos, todos na mesma escala.</p>
-      </div>
+      <h2 id="titulo-fazemos">Para cada ambiente</h2>
       <ul class="casa" id="casa">
-        <li data-comodo="COZINHA"><h3>Cozinha</h3><p>Aéreos, bancada, gaveteiro e torre para os eletros.</p></li>
-        <li data-comodo="SALA"><h3>Sala</h3><p>Painel de TV, rack e estante com a fiação escondida.</p></li>
-        <li data-comodo="QUARTO"><h3>Quarto</h3><p>Guarda-roupa do piso ao teto, dividido para o que você guarda.</p></li>
-        <li data-comodo="BANHEIRO"><h3>Banheiro</h3><p>Gabinete suspenso e espelheira com material para área úmida.</p></li>
-        <li data-comodo="ESCRITORIO"><h3>Escritório</h3><p>Mesa na sua altura, gaveteiro e prateleiras.</p></li>
-        <li data-comodo="AREA_GOURMET"><h3>Área gourmet</h3><p>Bancada, adega e armários em volta da churrasqueira.</p></li>
+        <li data-comodo="COZINHA"><h3>Cozinha</h3></li>
+        <li data-comodo="SALA"><h3>Sala</h3></li>
+        <li data-comodo="QUARTO"><h3>Quarto</h3></li>
+        <li data-comodo="BANHEIRO"><h3>Banheiro</h3></li>
+        <li data-comodo="ESCRITORIO"><h3>Escritório</h3></li>
+        <li data-comodo="AREA_GOURMET"><h3>Área gourmet</h3></li>
       </ul>
+      <p class="fazemos__nota">Desenhos de exemplo, na mesma escala.</p>
     </section>
 
     <!-- 3. COMO TRABALHAMOS: sequência real, marcada numa trena aberta -->
     <section class="processo" id="processo" tabindex="-1" aria-labelledby="titulo-processo">
-      <h2 id="titulo-processo">Da parede vazia ao móvel instalado</h2>
+      <h2 id="titulo-processo">Como trabalhamos</h2>
       <ol class="regua">
-        <li><h3>Medição no local</h3><p>Medimos parede, piso, tomadas e pontos de água. Parede fora de esquadro entra na conta desde o começo.</p></li>
-        <li><h3>Protótipo 3D</h3><p>O móvel é montado na tela com as medidas do ambiente. Você olha, pede mudanças e aprova.</p></li>
-        <li><h3>Plano de corte</h3><p>Do protótipo aprovado sai a lista de peças, distribuída nas chapas para sobrar pouco material.</p></li>
-        <li><h3>Produção</h3><p>Corte, fita de borda, furação e pré-montagem. Cada peça é conferida com a medida da lista.</p></li>
-        <li><h3>Instalação</h3><p>Montagem no local, com portas alinhadas e gavetas reguladas antes da entrega.</p></li>
+        <li>Medição no local</li>
+        <li>Protótipo 3D</li>
+        <li>Plano de corte</li>
+        <li>Produção</li>
+        <li>Instalação</li>
       </ol>
     </section>
 
     <!-- 4. TECNOLOGIA: prancha técnica desenhada com os números do projeto em destaque
          (js/site/prancha.js). Sem projeto, fica só o detalhe do encaixe. -->
     <section class="tecnologia" id="tecnologia" tabindex="-1" aria-labelledby="titulo-tecnologia">
-      <div class="tecnologia__cabeca">
-        <h2 id="titulo-tecnologia">Do protótipo sai o desenho da oficina</h2>
-        <p>Aprovado o 3D, as mesmas medidas viram vistas cotadas, lista de peças e plano de corte.</p>
-      </div>
+      <h2 id="titulo-tecnologia">Do protótipo à chapa</h2>
       <div class="prancha" id="prancha">
-        <figure class="prancha__elevacao" data-desenho="elevacao" hidden>
+        <figure class="prancha__corte" data-desenho="corte" hidden>
+          <figcaption>Plano de corte</figcaption>
           <div class="desenho"></div>
-          <figcaption><h3>Elevação</h3><p>O móvel visto de frente, porta por porta. As cotas em amarelo estão em milímetros.</p></figcaption>
         </figure>
         <figure class="prancha__planta" data-desenho="planta" hidden>
+          <figcaption>Planta</figcaption>
           <div class="desenho"></div>
-          <figcaption><h3>Planta</h3><p>O mesmo móvel visto de cima. O tracejado marca os armários aéreos e os eletros.</p></figcaption>
-        </figure>
-        <figure class="prancha__corte" data-desenho="corte" hidden>
-          <div class="desenho"></div>
-          <figcaption><h3>Plano de corte</h3><p id="texto-corte"></p></figcaption>
         </figure>
         <figure class="prancha__encaixe" data-desenho="encaixe" hidden>
+          <figcaption>Encaixe da dobradiça</figcaption>
           <div class="desenho"></div>
-          <figcaption><h3>Encaixe</h3><p>Porta e lateral vistas de cima, com a dobradiça embutida. É aqui que um milímetro faz diferença.</p></figcaption>
         </figure>
         <p class="prancha__carimbo" id="carimbo" hidden></p>
       </div>
@@ -165,10 +147,9 @@
     <!-- 7. ORÇAMENTO: o formulário não grava nada, só monta a mensagem -->
     <section class="orcamento" id="orcamento" tabindex="-1" aria-labelledby="titulo-orcamento">
       <div class="orcamento__texto">
-        <h2 id="titulo-orcamento">Conte o que você quer fazer</h2>
-        <p>Medida aproximada já serve para começar. A exata a gente tira no local.</p>
+        <h2 id="titulo-orcamento">Peça seu orçamento</h2>
         <div class="orcamento__direto">
-          <a data-marca="whatsapp" target="_blank" rel="noopener" hidden>Chamar direto no WhatsApp</a>
+          <a data-marca="whatsapp" target="_blank" rel="noopener" hidden>Chamar no WhatsApp</a>
           <a data-marca="email" hidden></a>
           <a data-marca="instagram" target="_blank" rel="noopener" hidden></a>
         </div>
@@ -189,7 +170,7 @@
           <p class="campo__erro" id="erro-comodo" hidden>Escolha o cômodo.</p>
         </div>
         <fieldset class="campo">
-          <legend>Medidas aproximadas em metros <span>(se souber)</span></legend>
+          <legend>Medidas em metros <span>(se souber)</span></legend>
           <div class="campo__medidas">
             <label>Largura<input name="largura" inputmode="decimal" maxlength="8" placeholder="3,10"></label>
             <label>Altura<input name="altura" inputmode="decimal" maxlength="8" placeholder="2,70"></label>
@@ -202,7 +183,7 @@
         </div>
         <div class="formulario__envio">
           <button class="botao" id="enviar" type="submit">Montar mensagem</button>
-          <p>Este site não guarda seus dados. O texto abre pronto para você conferir e enviar.</p>
+          <p>Nada fica salvo neste site.</p>
         </div>
         <p class="formulario__retorno" id="retorno" role="status"></p>
       </form>

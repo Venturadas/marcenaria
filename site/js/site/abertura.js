@@ -1,11 +1,10 @@
 /* Abertura da página inicial: o projeto em destaque no palco 3D. */
 import { criarDeslizante } from "./deslizante.js";
-import { preencherCotas } from "./cotas.js";
 import { porId } from "./dom.js";
-import { contarPecas, enderecoDoProjeto, pecasDeCorte } from "./formato.js";
+import { enderecoDoProjeto, pecasDeCorte } from "./formato.js";
 import { criarListaDePecas } from "./lista-pecas.js";
 import { montarPalco } from "./palco.js";
-import { ligarRolagem } from "./rolagem.js";
+import { animarEntrada, ligarRolagem, temGsap } from "./rolagem.js";
 
 /* Mesma condição usada no CSS: palco preso só para quem aceita movimento e tem
    altura de tela suficiente (celular deitado não tem). */
@@ -13,18 +12,20 @@ const podePrender = window.matchMedia("(prefers-reduced-motion: no-preference) a
 
 const secao = document.querySelector(".abertura");
 const convite = porId("convite");
+const passos = [...secao.querySelectorAll("[data-passo]")];
 
-/* Texto invisível não pode receber foco: inert tira da navegação os botões e
-   links das etapas que não estão na tela. */
+/* Item invisível não pode receber foco: inert tira da navegação os botões e
+   links que não estão na tela naquela etapa. */
 function mostrarEtapa(etapa) {
   secao.dataset.etapa = etapa;
   const preso = secao.dataset.modo === "rolagem";
-  secao.querySelector(".etapa__acoes").inert = preso && etapa !== 0;
-  secao.querySelector(".etapa--4").inert = preso && etapa !== 3;
-  for (const botao of secao.querySelectorAll("[data-passo]")) {
-    if (Number(botao.dataset.passo) === etapa) botao.setAttribute("aria-current", "step");
+  secao.querySelector(".abertura__acoes").inert = preso && etapa !== 0;
+  porId("fita").inert = preso && etapa !== passos.length - 1;
+  passos.forEach((botao, i) => {
+    if (i === etapa) botao.setAttribute("aria-current", "step");
     else botao.removeAttribute("aria-current");
-  }
+  });
+  porId("nome-etapa").textContent = etapa ? passos[etapa].textContent : "";
 }
 mostrarEtapa(0);
 
@@ -36,7 +37,7 @@ export function aberturaSemProjeto(texto) {
 
 export async function abrirComProjeto(projeto) {
   const pecas = pecasDeCorte(projeto);
-  const total = contarPecas(pecas.length);
+  const moldura = porId("moldura");
   let cena = null;
   let semCena = false;
   let lista = null;
@@ -45,17 +46,16 @@ export async function abrirComProjeto(projeto) {
 
   const avancar = (p) => {
     progresso = p;
+    // Parado no começo, quem aparece é a própria foto, mais nítida que a do 3D
+    moldura.classList.toggle("moldura--parada", p < 0.001);
     cena?.definirProgresso(p);
   };
   const montarLista = (interativa) => {
     lista = criarListaDePecas(porId("pecas"), pecas, { interativa, aoEscolher: (id) => cena?.selecionar(id) });
   };
 
-  preencherCotas(porId("cotas"), projeto.medidas);
-  if (pecas.length > 1) porId("titulo-pecas").textContent = `${total}, cada uma com a sua medida`;
   porId("ver-projeto").href = enderecoDoProjeto(projeto);
   montarLista(true);
-
   const deslizante = criarDeslizante(porId("deslizante"), avancar);
 
   /* Decide entre palco preso, controle deslizante e só a foto. Roda de novo se a
@@ -63,19 +63,15 @@ export async function abrirComProjeto(projeto) {
   function escolherModo() {
     rolagem?.desligar();
     rolagem = null;
-    const modo = semCena ? "foto" : podePrender.matches ? "rolagem" : "controle";
+    const modo = semCena ? "foto" : temGsap && podePrender.matches ? "rolagem" : "controle";
     secao.dataset.modo = modo;
-
-    if (modo === "rolagem") {
-      convite.textContent = `Role a página para ver esta foto virar protótipo e se separar em ${total}.`;
-      rolagem = ligarRolagem(secao, { aoAvancar: avancar, aoTrocarEtapa: mostrarEtapa });
-      return;
-    }
-    convite.textContent = modo === "foto"
-      ? "Na foto, um móvel pronto. A lista mostra as peças que o formam, cada uma com a sua medida."
-      : `Use o controle embaixo da foto para ver o protótipo se separar em ${total}.`;
+    convite.textContent = modo === "rolagem" ? "Role para tirar o móvel da foto." : "";
     mostrarEtapa(0);
-    deslizante.definir(progresso);
+    if (modo === "rolagem") {
+      rolagem = ligarRolagem(secao, projeto.foto, { aoAvancar: avancar, aoTrocarEtapa: mostrarEtapa });
+    } else {
+      deslizante.definir(progresso);
+    }
   }
 
   // Sem 3D: a foto continua e a lista vira texto
@@ -83,7 +79,7 @@ export async function abrirComProjeto(projeto) {
     semCena = true;
     cena = null;
     montarLista(false);
-    porId("pecas").tabIndex = 0; // a lista rola; sem botões dentro, ela mesma recebe o foco
+    porId("pecas").querySelector("ul").tabIndex = 0; // sem botões dentro, a fita recebe o foco para rolar
     escolherModo();
   }
 
@@ -95,10 +91,11 @@ export async function abrirComProjeto(projeto) {
   escolherModo();
 
   cena = await montarPalco({
-    moldura: porId("moldura"),
+    moldura,
     projeto,
     aoSelecionar: (peca) => lista.marcar(peca?.id ?? null),
     aoPerder: ficarSoComAFoto,
+    aoMostrarFoto: () => secao.dataset.modo === "rolagem" && animarEntrada(secao),
   });
   if (cena) cena.definirProgresso(progresso); // a pessoa pode ter rolado enquanto o 3D baixava
   else ficarSoComAFoto();

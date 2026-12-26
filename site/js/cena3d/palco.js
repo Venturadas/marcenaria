@@ -1,133 +1,129 @@
 /* ==========================================================================
-   PALCO — tudo que não é móvel: a foto ao fundo, o verde que toma o lugar da
-   sala e a sombra de contato no chão.
+   PALCO — o fundo verde e a foto impressa em papel, de onde o móvel sai.
    ========================================================================== */
-import * as THREE from "/vendor/three/three.module.js";
+import * as THREE from "../../vendor/three/three.module.js";
 
-const TELA_CHEIA = /* glsl */`
-  varying vec2 vTela;
-  void main() { vTela = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }`;
+/* O three.js desenha o que é "transparent" depois de tudo. Papéis e sombras precisam
+   vir ANTES das peças, então se declaram opacos e pedem a mistura por conta própria. */
+export const ANTES_DAS_PECAS = { transparent: false, depthWrite: false, blending: THREE.CustomBlending };
 
-/* Fundo: um retângulo que cobre a tela. Ele desenha a foto no enquadramento atual
-   e, conforme uEscurecer sobe, a troca pelo palco verde. */
-export function criarFundo(comuns) {
-  const material = new THREE.ShaderMaterial({
-    uniforms: {
-      uFoto: comuns.uFoto, uCorPalco: comuns.uCorPalco,
-      uEscala: { value: new THREE.Vector2(1, 1) }, // tamanho da foto em relação à tela
-      uEscurecer: { value: 0 },
-    },
+/* Fundo: a cor da página com um foco de luz suave atrás do móvel. */
+export function criarFundo(corPalco) {
+  const malha = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { uCor: { value: corPalco }, uLuz: { value: 0 } },
     depthTest: false, depthWrite: false,
-    vertexShader: TELA_CHEIA,
-    fragmentShader: /* glsl */`
+    vertexShader: /* glsl */`
       varying vec2 vTela;
-      uniform sampler2D uFoto; uniform vec3 uCorPalco; uniform vec2 uEscala; uniform float uEscurecer;
+      void main() { vTela = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }`,
+    fragmentShader: /* glsl */`
+      varying vec2 vTela; uniform vec3 uCor; uniform float uLuz;
       void main() {
-        vec2 uv = vTela / uEscala * 0.5 + 0.5;
-        // Foco de luz suave atrás do móvel; nas bordas volta à cor exata da página.
-        float foco = exp(-dot(vTela * vec2(1.25, 1.45), vTela * vec2(1.25, 1.45)) * 1.6);
-        foco *= smoothstep(1.0, 0.7, max(abs(vTela.x), abs(vTela.y)));
+        vec2 q = vTela * vec2(1.25, 1.45);
+        float foco = exp(-dot(q, q) * 1.6) * smoothstep(1.0, 0.7, max(abs(vTela.x), abs(vTela.y)));
         // Grão mínimo: sem ele o degradê escuro mostra faixas.
         float grao = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-        vec3 palco = uCorPalco + (vec3(0.075, 0.125, 0.105) * foco + grao / 255.0) * uEscurecer;
-        vec4 foto = texture2D(uFoto, uv);
-        bvec4 fora = bvec4(uv.x < 0.0, uv.y < 0.0, uv.x > 1.0, uv.y > 1.0);
-        vec3 cor = any(fora) ? palco : mix(foto.rgb, palco, uEscurecer);
-        gl_FragColor = vec4(cor, 1.0);
+        gl_FragColor = vec4(uCor + (vec3(0.075, 0.125, 0.105) * foco + grao / 255.0) * uLuz, 1.0);
       }`,
-  });
-  const malha = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  }));
   malha.frustumCulled = false;
-  malha.renderOrder = -10;
+  malha.renderOrder = -20;
   return malha;
 }
 
-/* Sombra de contato. Cada peça vista de cima é um retângulo; quanto mais perto do
-   chão, mais escura e definida a sombra dele. A soma é calculada numa imagem
-   pequena, só quando as peças se movem, e esticada no chão. */
-const MAX_PECAS = 60;
-/* O three.js desenha o que é "transparent" depois de tudo. O chão precisa vir ANTES
-   das peças, então ele se declara opaco e pede a mistura de cores por conta própria. */
-const ANTES_DAS_PECAS = { transparent: false, blending: THREE.CustomBlending };
-export class Chao {
-  constructor(quantidade) {
-    this.quantidade = Math.min(quantidade, MAX_PECAS);
-    this.alvo = new THREE.WebGLRenderTarget(256, 256, { depthBuffer: false });
-    this.retangulos = Array.from({ length: MAX_PECAS }, () => new THREE.Vector4());
-    this.alturas = new Float32Array(MAX_PECAS);
-    this.area = new THREE.Vector4(0, 0, 1, 1); // centro x,z e tamanho x,z, em metros
+/* Sombra macia de um papel retangular, um pouco maior que ele. */
+export function criarSombraDePapel(largura, altura, espalha) {
+  const l = largura + espalha * 2, a = altura + espalha * 2;
+  const malha = new THREE.Mesh(new THREE.PlaneGeometry(l, a), new THREE.ShaderMaterial({
+    ...ANTES_DAS_PECAS,
+    uniforms: { uTam: { value: new THREE.Vector3(l, a, espalha) }, uForca: { value: 0 } },
+    vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: /* glsl */`
+      varying vec2 vUv; uniform vec3 uTam; uniform float uForca;
+      void main() {
+        vec2 borda = min(vUv, 1.0 - vUv) * uTam.xy;
+        vec2 s = smoothstep(vec2(0.0), vec2(uTam.z * 2.0), borda);
+        gl_FragColor = vec4(0.0, 0.03, 0.02, s.x * s.y * uForca);
+      }`,
+  }));
+  malha.renderOrder = -15;
+  return malha;
+}
 
-    this.calculo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+/* A foto como objeto: um retângulo que, visto da câmera calibrada, coincide ponto a
+   ponto com a foto. Por isso em p=0 ninguém vê diferença. Depois ganha a margem
+   branca, e o móvel que saiu deixa no lugar só a silhueta clara. */
+export class FotoImpressa {
+  /** distancia: metros entre a câmera da foto e o papel, logo atrás do móvel. */
+  constructor(comuns, enquadramento, distancia) {
+    const { foto, focal, olho, giroFoto } = enquadramento;
+    this.altura = distancia * foto.altura / focal;
+    this.largura = distancia * foto.largura / focal;
+    this.margem = this.altura * 0.045;
+    const l = this.largura + 2 * this.margem, a = this.altura + 2 * this.margem;
+
+    this.papel = new THREE.Mesh(new THREE.PlaneGeometry(l, a), new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
       uniforms: {
-        uRet: { value: this.retangulos }, uAlt: { value: this.alturas },
-        uQtd: { value: this.quantidade }, uArea: { value: this.area },
+        uFoto: comuns.uFoto, uProfundidade: comuns.uProfundidade,
+        uProporcao: { value: new THREE.Vector2(l / this.largura, a / this.altura) },
+        uMargem: { value: 0 },     // 0 = sem borda; 1 = borda inteira
+        uEsmaecer: { value: 0 },   // quanto o móvel sumiu da impressão
       },
-      depthTest: false,
-      vertexShader: TELA_CHEIA,
+      vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: /* glsl */`
-        varying vec2 vTela;
-        uniform vec4 uRet[${MAX_PECAS}]; uniform float uAlt[${MAX_PECAS}]; uniform int uQtd; uniform vec4 uArea;
-        float faixa(float x, float meio, float metade, float borda) {
-          return smoothstep(-metade - borda, -metade + borda, x - meio) - smoothstep(metade - borda, metade + borda, x - meio);
-        }
+        varying vec2 vUv; uniform sampler2D uFoto, uProfundidade; uniform vec2 uProporcao; uniform float uMargem, uEsmaecer;
         void main() {
-          vec2 p = uArea.xy + vTela * uArea.zw * 0.5;
-          float luz = 1.0;
-          for (int i = 0; i < ${MAX_PECAS}; i++) {
-            if (i >= uQtd) break;
-            float borda = 0.05 + uAlt[i] * 0.55;
-            float cobre = faixa(p.x, uRet[i].x, uRet[i].z, borda) * faixa(p.y, uRet[i].y, uRet[i].w, borda);
-            luz *= 1.0 - clamp(cobre, 0.0, 1.0) * 0.62 / (1.0 + uAlt[i] * 5.0);
+          vec2 uv = (vUv - 0.5) * uProporcao + 0.5;
+          vec2 fora = max(-uv, uv - 1.0) / (uProporcao - 1.0) * 2.0; // 0 na foto, 1 no fim da borda
+          float d = max(fora.x, fora.y);
+          if (d > uMargem) discard;
+          vec3 cor = vec3(0.965, 0.97, 0.96);
+          if (d <= 0.0) {
+            cor = texture2D(uFoto, uv).rgb;
+            if (uEsmaecer > 0.0) {
+              // O mapa de profundidade só tem valor onde havia móvel: é a silhueta dele.
+              float movel = 0.0;
+              for (int i = 0; i < 9; i++) {
+                vec2 q = uv + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0) * 0.0018;
+                movel += step(texture2D(uProfundidade, q).r, 0.99999) / 9.0;
+              }
+              float cinza = dot(cor, vec3(0.3, 0.59, 0.11));
+              cor = mix(cor, mix(vec3(0.90, 0.92, 0.90), vec3(cinza), 0.16), movel * uEsmaecer);
+            }
           }
-          vec2 b = smoothstep(vec2(1.0), vec2(0.8), abs(vTela));
-          gl_FragColor = vec4(0.0, 0.0, 0.0, (1.0 - luz) * b.x * b.y);
+          gl_FragColor = vec4(cor, 1.0);
         }`,
     }));
-    this.calculo.frustumCulled = false;
-    this.cenaCalculo = new THREE.Scene().add(this.calculo);
+    this.papel.renderOrder = -9;
+    this.sombra = criarSombraDePapel(l, a, this.altura * 0.05);
+    this.sombra.position.set(this.altura * 0.012, -this.altura * 0.022, -0.03);
+    this.grupo = new THREE.Group().add(this.sombra, this.papel);
 
-    this.contato = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
-      map: this.alvo.texture, depthWrite: false, toneMapped: false, ...ANTES_DAS_PECAS,
-    }));
-    // Segunda camada: a sombra projetada pela luz principal, bem leve.
-    this.projetada = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0, depthWrite: false, ...ANTES_DAS_PECAS }));
-    this.projetada.receiveShadow = true;
-    this.grupo = new THREE.Group().add(this.contato, this.projetada);
-    for (const m of this.grupo.children) { m.rotation.x = -Math.PI / 2; m.renderOrder = -5; }
+    this.origem = {
+      posicao: new THREE.Vector3(0, 0, -distancia).applyEuler(giroFoto).add(olho),
+      giro: new THREE.Quaternion().setFromEuler(giroFoto),
+    };
   }
 
-  /** caixas: THREE.Box3 de cada peça na posição atual, em metros. */
-  atualizar(renderizador, caixas, volume, chaoY, forca) {
-    this.grupo.visible = forca > 0.001;
-    if (!this.grupo.visible) return;
-    caixas.slice(0, MAX_PECAS).forEach((c, i) => {
-      this.retangulos[i].set((c.min.x + c.max.x) / 2, (c.min.z + c.max.z) / 2, (c.max.x - c.min.x) / 2, (c.max.z - c.min.z) / 2);
-      this.alturas[i] = Math.max(0, c.min.y - chaoY);
-    });
-    const folga = 2.4;
-    this.area.set((volume.min.x + volume.max.x) / 2, (volume.min.z + volume.max.z) / 2,
-      volume.max.x - volume.min.x + folga, volume.max.z - volume.min.z + folga);
-
-    renderizador.setRenderTarget(this.alvo);
-    renderizador.setClearColor(0x000000, 0);
-    renderizador.clear();
-    renderizador.render(this.cenaCalculo, CAMERA_NULA);
-    renderizador.setRenderTarget(null);
-
-    for (const m of this.grupo.children) {
-      m.position.set(this.area.x, chaoY - 0.002, this.area.y);
-      m.scale.set(this.area.z, this.area.w, 1);
-    }
-    // O cálculo tem +z para baixo na imagem; no chão deitado o +y dela aponta para -z.
-    this.contato.scale.y *= -1;
-    this.contato.material.side = THREE.DoubleSide;
-    this.contato.material.opacity = forca;
-    this.projetada.material.opacity = forca * 0.22;
+  /** Cantos do papel com a margem, no lugar original (para a câmera enquadrar). */
+  cantos() {
+    const x = this.largura / 2 + this.margem, y = this.altura / 2 + this.margem;
+    return [[-x, -y], [x, -y], [x, y], [-x, y]].map(([a, b]) =>
+      new THREE.Vector3(a, b, 0).applyQuaternion(this.origem.giro).add(this.origem.posicao));
   }
 
-  destruir() {
-    this.alvo.dispose();
-    for (const m of [this.calculo, ...this.grupo.children]) { m.geometry.dispose(); m.material.dispose(); }
+  /** voo 0 = lugar original; 1 = presa na folha, em `destino` {posicao, altura} ou sumida. */
+  atualizar({ margem, esmaecer, voo, destino }) {
+    const u = this.papel.material.uniforms;
+    u.uMargem.value = margem; u.uEsmaecer.value = esmaecer;
+    this.sombra.material.uniforms.uForca.value = margem * 0.5;
+    this.grupo.visible = voo < 1 || Boolean(destino);
+    const fim = destino?.posicao || this.origem.posicao.clone().add(new THREE.Vector3(0, -this.altura * 1.6, -1));
+    const escala = destino ? destino.altura / (this.altura + 2 * this.margem) : 0.3;
+    this.grupo.position.lerpVectors(this.origem.posicao, fim, voo);
+    this.grupo.quaternion.slerpQuaternions(this.origem.giro, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -0.02)), voo);
+    this.grupo.scale.setScalar(Math.exp(Math.log(escala) * voo));
   }
+
+  destruir() { for (const m of this.grupo.children) { m.geometry.dispose(); m.material.dispose(); } }
 }
-const CAMERA_NULA = new THREE.Camera();

@@ -1,63 +1,120 @@
-/* Liga a rolagem da página ao 3D enquanto o palco está preso.
-   Só roda durante a rolagem: parado, não gasta bateria. */
+/* Rolagem da página inicial, com GSAP + ScrollTrigger (e Lenis no computador).
+   As bibliotecas entram por <script> no index.html e ficam em window.
 
-/* [quanto da seção já rolou, progresso do 3D]. Os trechos em que o segundo
-   número não muda são pausas, para dar tempo de ler cada texto. */
-const CURVA = [[0, 0], [0.05, 0], [0.26, 0.25], [0.36, 0.25], [0.56, 0.6], [0.64, 0.6], [0.88, 1], [1, 1]];
+   O palco fica preso com position: sticky (CSS), e não com o "pin" do GSAP: dá o
+   mesmo resultado e não treme no celular quando a barra do navegador some. Ao
+   ScrollTrigger cabe transformar a rolagem numa linha do tempo de 0 a 1. */
+const { gsap, ScrollTrigger, Lenis } = window;
 
-/* A partir de que ponto cada texto entra, e onde parar quando alguém clica na etapa. */
-const INICIO_DA_ETAPA = [0, 0.15, 0.44, 0.74];
-const PARADA_DA_ETAPA = [0, 0.31, 0.6, 0.94];
+export const temGsap = Boolean(gsap && ScrollTrigger);
+if (temGsap) gsap.registerPlugin(ScrollTrigger);
 
-function progressoDaCena(s) {
-  const i = Math.max(1, CURVA.findIndex(([x]) => s <= x));
-  const [x0, y0] = CURVA[i - 1];
-  const [x1, y1] = CURVA[i];
-  return y0 + (y1 - y0) * ((s - x0) / (x1 - x0));
+/* Etapas: foto, saindo da foto, de frente, na folha, peça por peça.
+   Quando cada uma começa (0 a 1 da rolagem) e onde parar ao clicar nela. */
+const INICIO_DA_ETAPA = [0, 0.09, 0.29, 0.5, 0.78];
+const PARADA_DA_ETAPA = [0, 0.19, 0.43, 0.73, 0.97];
+
+/* Progresso do 3D: anda, para um pouco para dar tempo de olhar, anda de novo. */
+const TRECHOS = [
+  { p: 0.2, de: 0.03, ate: 0.17 },  // a foto vira impressão e o móvel começa a sair
+  { p: 0.48, de: 0.2, ate: 0.41 },  // gira até ficar de frente
+  { p: 0.8, de: 0.45, ate: 0.7 },   // pousa na folha de projeto
+  { p: 1, de: 0.76, ate: 0.94 },    // as peças se destacam
+];
+
+let lenis = null;
+
+/* Lenis tira os degraus da roda do mouse. Só no computador: no toque, a rolagem do
+   próprio aparelho já é contínua e mexer nela incomoda. */
+export function suavizarRolagem() {
+  if (!Lenis || !temGsap) return;
+  gsap.matchMedia().add("(pointer: fine) and (min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+    lenis = new Lenis({ lerp: 0.12 });
+    lenis.on("scroll", ScrollTrigger.update);
+    const quadro = (segundos) => lenis?.raf(segundos * 1000); // um relógio só para os dois
+    gsap.ticker.add(quadro);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(quadro);
+      lenis.destroy();
+      lenis = null;
+    };
+  });
 }
 
-export function ligarRolagem(secao, { aoAvancar, aoTrocarEtapa }) {
-  const preso = secao.firstElementChild;
-  let atual = null;  // progresso mostrado agora
+function rolarAte(y) {
+  if (lenis) lenis.scrollTo(y, { duration: 1.6 });
+  else window.scrollTo({ top: y, behavior: "smooth" });
+}
+
+/* No computador a abertura tem o título à esquerda e a foto em pé à direita. A tela
+   do 3D já ocupa a largura toda, então basta deslocá-la e ampliá-la no começo e
+   trazê-la ao centro quando o móvel sai da foto. Mover com transform não obriga o
+   3D a se redesenhar em outro tamanho. */
+function posicaoInicial(moldura, foto) {
+  const { clientWidth: l, clientHeight: a } = moldura;
+  if (window.innerWidth < 900) return { x: 0, scale: 1 };
+  const larguraFoto = Math.min(l, a * (foto.largura / foto.altura));
+  const scale = Math.min(1.35, Math.max(1, (l * 0.54) / larguraFoto));
+  return { x: (l - larguraFoto * scale) / 2, scale };
+}
+
+export function ligarRolagem(secao, foto, { aoAvancar, aoTrocarEtapa }) {
+  const moldura = secao.querySelector(".moldura");
+  const estado = { p: 0 };
   let etapa = -1;
-  let quadro = 0;
+  let gatilho;
 
-  // O palco para embaixo do cabeçalho fixo, por isso a conta desconta essa altura
-  const cabecalho = () => document.querySelector(".topo").offsetHeight;
-  const percurso = () => secao.offsetHeight - preso.offsetHeight;
-  const rolado = () =>
-    Math.min(1, Math.max(0, (cabecalho() - secao.getBoundingClientRect().top) / percurso()));
+  // gsap.context guarda tudo o que foi criado aqui, para desligar() desfazer de uma vez
+  const contexto = gsap.context(() => {
+    const linha = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: {
+        trigger: secao,
+        start: () => `top ${document.querySelector(".topo").offsetHeight}px`, // o palco para embaixo do cabeçalho
+        end: "bottom bottom",
+        scrub: true, // quem suaviza é o motor 3D; suavizar duas vezes deixaria o giro atrasado
+        invalidateOnRefresh: true, // tela mudou de tamanho: recalcula a posição inicial
+      },
+      onUpdate() {
+        aoAvancar(estado.p);
+        const s = this.progress();
+        const nova = INICIO_DA_ETAPA.reduce((atual, inicio, i) => (s >= inicio ? i : atual), 0);
+        if (nova !== etapa) aoTrocarEtapa((etapa = nova));
+      },
+    });
+    gatilho = linha.scrollTrigger;
 
-  function desenhar() {
-    quadro = 0;
-    const s = rolado();
-    const alvo = progressoDaCena(s);
-    // A roda do mouse anda aos saltos; aproximar aos poucos deixa o giro contínuo
-    atual = atual === null || Math.abs(alvo - atual) < 0.001 ? alvo : atual + (alvo - atual) * 0.2;
-    aoAvancar(atual);
+    for (const { p, de, ate } of TRECHOS) {
+      linha.to(estado, { p, duration: ate - de, ease: "sine.inOut" }, de);
+    }
+    linha.fromTo(moldura,
+      { x: () => posicaoInicial(moldura, foto).x, scale: () => posicaoInicial(moldura, foto).scale },
+      { x: 0, scale: 1, duration: 0.2, ease: "sine.inOut" }, 0.06);
+    linha.fromTo(secao.querySelector(".abertura__inicio"), { opacity: 1, y: 0 }, { opacity: 0, y: -40, duration: 0.06 }, 0.03);
+    linha.fromTo("#fita", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.04 }, INICIO_DA_ETAPA[4]);
+    linha.set({}, {}, 1); // estica a linha do tempo até 1, para a última etapa ter sua pausa
+  }, secao);
 
-    let nova = 0;
-    INICIO_DA_ETAPA.forEach((inicio, i) => { if (s >= inicio) nova = i; });
-    if (nova !== etapa) aoTrocarEtapa((etapa = nova));
-    if (atual !== alvo) pedir();
-  }
-  function pedir() {
-    quadro ||= requestAnimationFrame(desenhar);
-  }
-
-  window.addEventListener("scroll", pedir, { passive: true });
-  window.addEventListener("resize", pedir);
-  pedir();
+  aoTrocarEtapa((etapa = 0));
 
   return {
     irPara(n) {
-      const topo = secao.getBoundingClientRect().top + window.scrollY - cabecalho();
-      window.scrollTo({ top: topo + percurso() * PARADA_DA_ETAPA[n], behavior: "smooth" });
+      rolarAte(gatilho.start + (gatilho.end - gatilho.start) * PARADA_DA_ETAPA[n]);
     },
-    desligar() {
-      cancelAnimationFrame(quadro);
-      window.removeEventListener("scroll", pedir);
-      window.removeEventListener("resize", pedir);
-    },
+    desligar: () => contexto.revert(),
   };
+}
+
+/* A única entrada animada do site: a foto se abre como uma porta de correr e a régua
+   das etapas se desenha. Só acontece para quem está no topo da página. */
+export function animarEntrada(secao) {
+  if (window.scrollY > 40) return;
+  gsap.timeline({ defaults: { ease: "expo.out" } })
+    .fromTo(secao.querySelector(".abertura__palco"),
+      { clipPath: "inset(0% 0% 0% 100%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, clearProps: "all" })
+    .fromTo(secao.querySelector(".passos ol"),
+      { clipPath: "inset(0% 100% 0% 0%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, clearProps: "all" }, 0.35);
 }

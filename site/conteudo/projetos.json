@@ -4,7 +4,7 @@
     "slug": "cozinha-fendi-em-l",
     "titulo": "Cozinha fendi em L",
     "comodo": "COZINHA",
-    "descricao": "Armários até o teto, nicho para o micro-ondas e bancada de granito preto que vira o canto até o forno de embutir. As frentes são em fendi alto brilho, com perfil puxador embutido.",
+    "descricao": "Armários até o teto, em fendi alto brilho, com granito preto.",
     "cidade": null,
     "ano": 2026,
     "publicado": true,
@@ -406,7 +406,7 @@
         "x": 808,
         "y": 816,
         "z": -7,
-        "largura": 2333,
+        "largura": 2296,
         "altura": 63,
         "profundidade": 627,
         "saida": "CIMA"
@@ -420,7 +420,7 @@
         "x": 808,
         "y": 879,
         "z": 600,
-        "largura": 2333,
+        "largura": 2296,
         "altura": 90,
         "profundidade": 20,
         "saida": "CIMA"
@@ -452,7 +452,8 @@
         "largura": 582,
         "altura": 741,
         "profundidade": 740,
-        "saida": "DIREITA"
+        "saida": "DIREITA",
+        "perna": true
       },
       {
         "id": 30,
@@ -466,7 +467,8 @@
         "largura": 18,
         "altura": 714,
         "profundidade": 760,
-        "saida": "ESQUERDA"
+        "saida": "ESQUERDA",
+        "perna": true
       },
       {
         "id": 31,
@@ -481,7 +483,8 @@
         "altura": 615,
         "profundidade": 595,
         "saida": "ESQUERDA",
-        "detalhe": "FORNO"
+        "detalhe": "FORNO",
+        "perna": true
       },
       {
         "id": 32,
@@ -495,7 +498,8 @@
         "largura": 18,
         "altura": 56,
         "profundidade": 805,
-        "saida": "BAIXO"
+        "saida": "BAIXO",
+        "perna": true
       },
       {
         "id": 33,
@@ -509,16 +513,21 @@
         "largura": 607,
         "altura": 63,
         "profundidade": 773,
-        "saida": "CIMA"
+        "saida": "CIMA",
+        "perna": true
       }
-    ]
+    ],
+    "dobra": {
+      "x": 2541,
+      "z": 0
+    }
   },
   {
     "id": 2,
     "slug": "bancada-da-pia",
     "titulo": "Bancada da pia com gaveteiro",
     "comodo": "COZINHA",
-    "descricao": "O detalhe da parte de baixo da mesma cozinha: quatro gavetas ao lado da pia, duas portas sob a cuba e uma porta de canto que encontra a torre do forno.",
+    "descricao": "Quatro gavetas, três portas e a torre do forno.",
     "cidade": null,
     "ano": 2026,
     "publicado": true,
@@ -718,7 +727,7 @@
         "x": 0,
         "y": 816,
         "z": -7,
-        "largura": 2333,
+        "largura": 2296,
         "altura": 63,
         "profundidade": 627,
         "saida": "CIMA"
@@ -732,7 +741,7 @@
         "x": 0,
         "y": 879,
         "z": 600,
-        "largura": 2333,
+        "largura": 2296,
         "altura": 90,
         "profundidade": 20,
         "saida": "CIMA"
@@ -764,7 +773,8 @@
         "largura": 582,
         "altura": 741,
         "profundidade": 740,
-        "saida": "DIREITA"
+        "saida": "DIREITA",
+        "perna": true
       },
       {
         "id": 16,
@@ -778,7 +788,8 @@
         "largura": 18,
         "altura": 714,
         "profundidade": 760,
-        "saida": "ESQUERDA"
+        "saida": "ESQUERDA",
+        "perna": true
       },
       {
         "id": 17,
@@ -793,7 +804,8 @@
         "altura": 615,
         "profundidade": 595,
         "saida": "ESQUERDA",
-        "detalhe": "FORNO"
+        "detalhe": "FORNO",
+        "perna": true
       },
       {
         "id": 18,
@@ -807,7 +819,8 @@
         "largura": 18,
         "altura": 56,
         "profundidade": 805,
-        "saida": "BAIXO"
+        "saida": "BAIXO",
+        "perna": true
       },
       {
         "id": 19,
@@ -821,8 +834,13 @@
         "largura": 607,
         "altura": 63,
         "profundidade": 773,
-        "saida": "CIMA"
+        "saida": "CIMA",
+        "perna": true
       }
-    ]
+    ],
+    "dobra": {
+      "x": 1733,
+      "z": 0
+    }
   }
 ]

@@ -8,6 +8,7 @@
    definido em materiais.js.
    ========================================================================== */
 import { Montador } from "./formas.js";
+import { dobradicaNaDireita } from "./separacao.js";
 
 const CHAPA = 15, FUNDO = 6;
 
@@ -38,16 +39,28 @@ function faceDaPeca(peca, todas) {
     return "FRENTE";
   }
   // Caixa abre para onde houver mais frente encostada nela.
-  const area = { FRENTE: 1, ESQUERDA: 0, DIREITA: 0 };
-  for (const o of todas) {
-    if (!["PORTA", "GAVETA", "PAINEL"].includes(o.tipo)) continue;
-    const y = comum(peca, o, "y", "altura");
-    const z = comum(peca, o, "z", "profundidade"), x = comum(peca, o, "x", "largura");
-    if (Math.abs(o.z + o.profundidade - peca.z) < 40) area.FRENTE += x * y;
-    if (Math.abs(o.x + o.largura - peca.x) < 40) area.ESQUERDA += z * y;
-    if (Math.abs(peca.x + peca.largura - o.x) < 40) area.DIREITA += z * y;
-  }
-  return Object.keys(area).reduce((a, b) => (area[b] > area[a] ? b : a));
+  const area = (face) => naFrenteDaCaixa(peca, face, todas)
+    .reduce((soma, o) => soma + Math.max(o.largura, o.profundidade) * o.altura, 0);
+  return ["FRENTE", "ESQUERDA", "DIREITA"].reduce((a, b) => (area(b) > area(a) ? b : a));
+}
+
+/* Portas, gavetas e painéis encostados numa face da caixa. */
+function naFrenteDaCaixa(caixa, face, todas) {
+  return todas.filter((o) => {
+    if (!["PORTA", "GAVETA", "PAINEL"].includes(o.tipo) || comum(caixa, o, "y", "altura") < 20) return false;
+    if (face === "FRENTE") {
+      return o.largura >= o.profundidade && comum(caixa, o, "x", "largura") > 20 &&
+        Math.abs(o.z + o.profundidade - caixa.z) < 40;
+    }
+    const folga = face === "ESQUERDA" ? o.x + o.largura - caixa.x : caixa.x + caixa.largura - o.x;
+    return o.largura < o.profundidade && comum(caixa, o, "z", "profundidade") > 20 && Math.abs(folga) < 40;
+  });
+}
+
+/** Peça de onde vem a cor de uma parte. A régua da caixa copia a cor das portas dela. */
+export function donaDaCor(material, peca, todas) {
+  if (material !== "fechamento") return peca;
+  return naFrenteDaCaixa(peca, faceDaPeca(peca, todas), todas)[0] || peca;
 }
 
 /* Trecho em comum de duas peças num eixo, em mm (0 = nenhum). */
@@ -64,7 +77,7 @@ function naFrente(peca, o, face) {
 }
 
 /* ---------- Marcenaria ---------- */
-function caixa(m, { l, a, p }, { peca, vizinhas }) {
+function caixa(m, { l, a, p }, { peca, face, vizinhas }) {
   // Peça pequena demais para ser oca (um sarrafo, um montante) fica maciça.
   if (Math.min(l, a, p) < 90) return bloco(m, { l, a, p });
 
@@ -81,6 +94,7 @@ function caixa(m, { l, a, p }, { peca, vizinhas }) {
   } else {
     m.chapa("chapa", c, a - c, 0, l - 2 * c, c, p);
   }
+  if (!nicho) fecharVaos(m, { l, a }, naFrenteDaCaixa(peca, face, vizinhas).map((o) => naFrente(peca, o, face)));
   m.chapa("fundo", c, c, p - FUNDO - 8, l - 2 * c, a - 2 * c, FUNDO, 0.3);
 
   // Vão largo não se sustenta sozinho: recebe divisões a cada ~900 mm.
@@ -93,6 +107,20 @@ function caixa(m, { l, a, p }, { peca, vizinhas }) {
     const y = c + (a - 2 * c) * i / (qtd + 1) - c / 2;
     for (let v = 0; v < vaos; v++) m.chapa("chapa", v * vao + c, y, 25, vao - c, c, p - 40);
   }
+}
+
+/* As portas quase nunca cobrem a caixa inteira: sobra a faixa do puxador em cima ou
+   embaixo e o acabamento do canto. Na obra isso é fechado com uma régua da mesma cor
+   das frentes, um pouco recuada. */
+function fecharVaos(m, { l, a }, frentes) {
+  if (!frentes.length) return;
+  const x0 = Math.min(...frentes.map((f) => f.x)), x1 = Math.max(...frentes.map((f) => f.x + f.l));
+  const y0 = Math.min(...frentes.map((f) => f.y)), y1 = Math.max(...frentes.map((f) => f.y + f.a));
+  const regua = (x, y, larg, alt) => { if (Math.min(larg, alt) > 18 && Math.min(larg, alt) < 140) m.chapa("fechamento", x, y, -1, larg, alt, 16); };
+  regua(0, y1 - 14, l, a - y1 + 14);
+  regua(0, 0, l, y0 + 14);
+  regua(0, 0, x0 + 6, a);
+  regua(x1 - 6, 0, l - x1 + 6, a);
 }
 
 const PERFIL = 20; // altura do perfil puxador, mm
@@ -112,10 +140,8 @@ function porta(m, { l, a, p }, { peca, vizinhas }) {
   if (p > 60) return bloco(m, { l, a, p }, "frente");
   frenteComPerfil(m, { l, a, p }, peca.y > 1200);
 
-  // Dobradiças: portas da mesma caixa abrem aos pares, então alternam o lado.
-  const irmas = vizinhas.filter((o) => o.tipo === "PORTA" && o.x < peca.x &&
-    Math.abs(o.z - peca.z) < 5 && Math.abs(o.y - peca.y) < 5);
-  const naDireita = irmas.length % 2 === 1;
+  // Dobradiças do lado em que a porta abre.
+  const naDireita = dobradicaNaDireita(peca, [peca, ...vizinhas]);
   const n = a > 1400 ? 4 : a > 900 ? 3 : 2;
   for (let i = 0; i < n; i++) {
     const y = 90 + (a - 180) * i / (n - 1), x = naDireita ? l - 23 : 23;

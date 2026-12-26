@@ -1,5 +1,5 @@
-/* Prancha técnica: elevação, planta, plano de corte e encaixe, desenhados em SVG
-   com os números do projeto. Trocou o projeto em projetos.json, o desenho muda. */
+/* Prancha técnica: plano de corte, planta e encaixe, desenhados em SVG com os
+   números do projeto. A vista de frente não está aqui porque o palco 3D já a mostra. Trocou o projeto em projetos.json, o desenho muda. */
 import { criar, criarSvg, porId } from "./dom.js";
 import { contarPecas, inteiro, pecasDeCorte } from "./formato.js";
 
@@ -22,41 +22,6 @@ function cota(x1, y1, x2, y2, texto, u) {
 }
 
 const retangulo = (x, y, l, a, classe) => criarSvg("rect", { x, y, width: l, height: a, class: classe });
-
-/* Vista de frente: x para a direita, y para cima (no SVG o y cresce para baixo). */
-function elevacao(projeto, larguraPx) {
-  const { pecas, medidas } = projeto;
-  const direita = Math.max(medidas.largura, ...pecas.map((p) => p.x + p.largura));
-  const topo = Math.max(medidas.altura, ...pecas.map((p) => p.y + p.altura));
-  const u = direita / (larguraPx - 56 - 8);
-  const y = (mm) => topo - mm;
-
-  // De trás para a frente: cada peça é preenchida, então a da frente cobre a de trás
-  const formas = [...pecas]
-    .sort((a, b) => b.z - a.z)
-    .map((p) => retangulo(p.x, y(p.y + p.altura), p.largura, p.altura, p.tipo === "ELETRO" ? "eletro" : "peca"));
-
-  // Corrente de cotas: portas de cima no alto, portas e gavetas de baixo no pé
-  const frentes = pecas.filter((p) => p.tipo === "PORTA" || p.tipo === "GAVETA");
-  const cotaDe = (p, linha) => cota(p.x, linha, p.x + p.largura, linha, inteiro(p.largura), u);
-  const cabe = (p) => p.largura / u >= 26; // porta estreita demais na tela fica sem número
-  const altas = frentes.filter((p) => p.y + p.altura > topo - 60 && cabe(p));
-  const base = Math.min(...frentes.map((p) => p.y));
-  const baixas = frentes.filter((p) => p.y === base && p.y < topo / 3 && cabe(p));
-
-  const cotas = [
-    ...altas.map((p) => cotaDe(p, -16 * u)),
-    ...baixas.map((p) => cotaDe(p, topo + 26 * u)),
-    cota(0, topo + 54 * u, medidas.largura, topo + 54 * u, inteiro(medidas.largura), u),
-    cota(-26 * u, 0, -26 * u, topo, inteiro(topo), u),
-  ];
-  const alto = (altas.length ? 40 : 6) * u; // só reserva espaço no alto se houver cotas ali
-  const piso = criarSvg("line", { class: "piso", x1: -10 * u, x2: direita + 6 * u, y1: topo, y2: topo });
-  return criarSvg("svg", {
-    viewBox: `${-48 * u} ${-alto} ${direita + 56 * u} ${topo + alto + 62 * u}`, role: "img",
-    "aria-label": `Elevação do projeto ${projeto.titulo}, com ${inteiro(medidas.largura)} milímetros de largura e ${inteiro(topo)} de altura`,
-  }, [...formas, piso, ...cotas]);
-}
 
 /* Vista de cima: a parede fica no alto da folha e a frente do móvel, embaixo. */
 function planta(projeto, larguraPx) {
@@ -196,7 +161,7 @@ function encaixe(_projeto, larguraPx) {
   ]);
 }
 
-const DESENHOS = { elevacao, planta, corte, encaixe };
+const DESENHOS = { planta, corte, encaixe };
 
 export function montarPrancha(projeto) {
   const temPecas = Boolean(projeto?.pecas?.length);
@@ -219,15 +184,10 @@ export function montarPrancha(projeto) {
     }).observe(caixa);
   }
 
-  if (frentes.length) {
-    const chapas = distribuir(frentes).length;
-    porId("texto-corte").textContent =
-      `Exemplo com as ${frentes.length} frentes deste projeto em ${chapas === 1 ? "1 chapa" : `${chapas} chapas`} de MDF. O espaço vazio é a sobra.`;
-  }
   if (temPecas) {
     const carimbo = porId("carimbo");
     carimbo.replaceChildren(
-      criar("span", { texto: `Desenhos feitos com os dados do projeto ${projeto.titulo}` }),
+      criar("span", { texto: projeto.titulo }),
       ...(projeto.medidasEstimadas ? [criar("span", { texto: "Medidas aproximadas, tiradas da foto" })] : []),
     );
     carimbo.hidden = false;

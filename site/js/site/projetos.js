@@ -1,7 +1,8 @@
 /* Monta a lista de projetos. O desenho muda com a quantidade:
-   - até 3 projetos: cada um ganha uma faixa grande, com foto e texto;
-   - 4 ou mais: o primeiro fica grande e os outros entram em fileiras em que a
-     largura de cada foto segue a proporção dela, sem cortar nada. */
+   - 1 projeto: faixa grande, com a foto de um lado e o título do outro;
+   - 2 projetos: duas fotos grandes lado a lado;
+   - 3: uma fileira; 4 ou mais: o primeiro em faixa e o resto em fileiras.
+   Nas fileiras a largura de cada foto segue a proporção dela, sem cortar nada. */
 import { criar } from "./dom.js";
 import { COMODOS, enderecoDoProjeto, metros } from "./formato.js";
 
@@ -20,20 +21,14 @@ function foto(projeto) {
 }
 
 function cartao(projeto, grande) {
-  const { altura, profundidade } = projeto.medidas;
   const link = criar("a", { href: enderecoDoProjeto(projeto), texto: projeto.titulo });
   const texto = criar("div", {
     classe: "projeto__texto",
     filhos: [
       criar("h3", { filhos: [link] }), // o CSS estica este link por cima da foto
-      criar("p", {
-        classe: "projeto__medidas",
-        texto: `${metros(altura)} de altura e ${metros(profundidade)} de profundidade`,
-      }),
     ],
   });
   if (grande) {
-    if (projeto.descricao) texto.append(criar("p", { classe: "projeto__descricao", texto: projeto.descricao }));
     // Decorativo: o título já é o link, e dois links iguais atrapalham quem usa teclado
     const convite = criar("span", { classe: "projeto__convite", texto: "Abrir em 3D" });
     convite.setAttribute("aria-hidden", "true");
@@ -44,13 +39,14 @@ function cartao(projeto, grande) {
   return item;
 }
 
-export function mostrarProjetos(caixa, projetos, { faixas = projetos.length <= 3 ? projetos.length : 1 } = {}) {
+export function mostrarProjetos(caixa, projetos, { faixas = [2, 3].includes(projetos.length) ? 0 : 1 } = {}) {
   const partes = [];
   if (faixas) {
     partes.push(criar("ul", { classe: "faixas", filhos: projetos.slice(0, faixas).map((p) => cartao(p, true)) }));
   }
   if (projetos.length > faixas) {
-    partes.push(criar("ul", { classe: "fileiras", filhos: projetos.slice(faixas).map((p) => cartao(p, false)) }));
+    const classe = projetos.length - faixas === 2 ? "fileiras fileiras--par" : "fileiras";
+    partes.push(criar("ul", { classe, filhos: projetos.slice(faixas).map((p) => cartao(p, false)) }));
   }
   caixa.replaceChildren(...partes);
   caixa.setAttribute("aria-busy", "false");

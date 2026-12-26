@@ -16,7 +16,8 @@ export function metros(mm) {
   return `${(mm / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`;
 }
 
-export const inteiro = (mm) => String(Math.round(mm));
+/* Milímetros como o 3D mostra: 1109 vira "1.109" */
+export const inteiro = (mm) => Math.round(mm).toLocaleString("pt-BR");
 
 export const medidaDaPeca = (p) =>
   `${inteiro(p.largura)} × ${inteiro(p.altura)} × ${inteiro(p.profundidade)}`;
@@ -27,7 +28,7 @@ export const pecasDeCorte = (projeto) => (projeto.pecas ?? []).filter((p) => p.t
 /* \u00a0 é o espaço que não quebra: o número nunca fica sozinho no fim da linha */
 export const contarPecas = (n) => (n === 1 ? "1\u00a0peça" : `${n}\u00a0peças`);
 
-export const enderecoDoProjeto = (projeto) => `/projeto.html?slug=${encodeURIComponent(projeto.slug)}`;
+export const enderecoDoProjeto = (projeto) => `projeto.html?slug=${encodeURIComponent(projeto.slug)}`;
 
 /* "Cozinha em Campinas, 2026", pulando o que estiver vazio */
 export function lugarEAno({ comodo, cidade, ano }) {

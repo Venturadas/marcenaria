@@ -5,7 +5,7 @@
    fim do shader: "neste ponto da peça, mostro a foto ou o material modelado?".
    A foto só é usada onde ela realmente enxergava aquela superfície.
    ========================================================================== */
-import * as THREE from "/vendor/three/three.module.js";
+import * as THREE from "../../vendor/three/three.module.js";
 
 /* Valores compartilhados por TODAS as peças: mudou aqui, mudou em todas. */
 export function criarUniformesComuns() {
@@ -18,31 +18,43 @@ export function criarUniformesComuns() {
     uFotoX: { value: new THREE.Vector3() },      // eixos da câmera da foto
     uFotoY: { value: new THREE.Vector3() },
     uFotoZ: { value: new THREE.Vector3() },
+    uRelevo: { value: 0 },           // 0 = achatado no papel da foto; 1 = volume real
+    uPapel: { value: 1 },            // distância do papel até a câmera da foto (m)
+    uCresce: { value: 0 },           // quanto o móvel já passou das bordas da foto
     uSolta: { value: 0 },            // 0 = colada na foto; 1 = objeto independente
     uVarredura: { value: -1 },       // posição da linha que troca foto por protótipo
     uFaixa: { value: new THREE.Vector2(0, 1) }, // início e largura do móvel (m)
     uCorPalco: { value: new THREE.Color() },
+    uCorRecuo: { value: new THREE.Color() },     // cor das peças apagadas pela seleção
   };
 }
 
 /* ---------- Trecho somado ao shader dos materiais ---------- */
 const VERTEX_DECLARA = /* glsl */`
 attribute float escuro;
-varying vec3 vOrigem; varying vec3 vNormalOrigem; varying vec4 vNaFoto; varying float vEscuro;
-uniform mat4 uFotoMatriz;
+varying vec4 vOrigemH; varying vec3 vNormalOrigem; varying vec4 vNaFoto; varying float vEscuro;
+uniform mat4 uFotoMatriz; uniform float uRelevo, uPapel; uniform vec3 uFotoOlho, uFotoZ;
 `;
-/* A geometria nasce na posição do móvel MONTADO e só a matriz do objeto a move.
-   Por isso "position" é sempre o lugar original: a foto acompanha a peça. */
+/* RELEVO: para sair do papel, cada ponto anda pela reta que o liga à câmera da foto,
+   do papel até o lugar real. Visto daquela câmera nada muda, e é isso que emenda a
+   foto no 3D; visto de qualquer outro lugar, o móvel estufa para fora do papel.
+
+   A geometria nasce na posição do móvel MONTADO e só a matriz do objeto a move
+   depois. Por isso "position" é sempre o lugar original, e a foto acompanha a peça.
+   vOrigemH vai dividido por "achata" para a placa de vídeo interpolar certo. */
 const VERTEX_CALCULA = /* glsl */`
-vOrigem = position; vNormalOrigem = normal; vEscuro = escuro;
-vNaFoto = uFotoMatriz * vec4(position, 1.0);
+float achata = dot(position - uFotoOlho, uFotoZ) / uPapel * (1.0 - uRelevo) + uRelevo;
+transformed = uFotoOlho + (position - uFotoOlho) / achata;
+vOrigemH = vec4(position, 1.0) / achata; vNormalOrigem = normal; vEscuro = escuro;
+vNaFoto = uFotoMatriz * vec4(transformed, 1.0);
 `;
 
 const FRAGMENTO_DECLARA = /* glsl */`
-varying vec3 vOrigem; varying vec3 vNormalOrigem; varying vec4 vNaFoto; varying float vEscuro;
+varying vec4 vOrigemH; varying vec3 vNormalOrigem; varying vec4 vNaFoto; varying float vEscuro;
+#define vOrigem (vOrigemH.xyz / vOrigemH.w)
 uniform sampler2D uFoto; uniform sampler2D uProfundidade; uniform vec2 uPertoLonge;
-uniform vec3 uFotoOlho, uFotoX, uFotoY, uFotoZ, uCorPalco;
-uniform float uSolta, uVarredura, uRecuo, uRealce; uniform vec2 uFaixa;
+uniform vec3 uFotoOlho, uFotoX, uFotoY, uFotoZ, uCorRecuo;
+uniform float uCresce, uSolta, uVarredura, uRecuo, uRealce; uniform vec2 uFaixa;
 
 float acaso(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float ruido(vec3 p) {
@@ -95,28 +107,47 @@ const FRAGMENTO_COR = /* glsl */`
 #endif
 `;
 
-/* Roda por último, já na cor final da tela. É aqui que p=0 fica IDÊNTICO à foto:
-   a cor dela entra depois da luz e do ajuste de tons, sem passar por eles. */
+/* Roda por último. Primeiro o material vira cor de tela: ajuste de tons "neutro"
+   (segura só os brilhos, sem mudar a cor da laca) e curva sRGB. Fazer isso aqui, e
+   não no renderizador, dá o mesmo resultado na tela e no pós-processamento.
+   Só então entra a foto, que já é cor de tela: por isso p=0 fica IDÊNTICO a ela. */
+const FRAGMENTO_TONS = /* glsl */`
+vec3 tonsNeutros(vec3 c) {
+  const float inicio = 0.76, tira = 0.15;
+  float x = min(c.r, min(c.g, c.b));
+  c -= 0.5 * (x < 0.08 ? x - 6.25 * x * x : 0.04);
+  float pico = max(c.r, max(c.g, c.b));
+  if (pico < inicio) return c;
+  float d = 1.0 - inicio, novo = 1.0 - d * d / (pico + d - inicio);
+  c *= novo / pico;
+  return mix(c, vec3(novo), 1.0 - 1.0 / (tira * (pico - novo) + 1.0));
+}
+`;
 const FRAGMENTO_FIM = /* glsl */`
 {
   vec2 uv = vNaFoto.xy / vNaFoto.w * 0.5 + 0.5;
   float ponto = (vOrigem.x - uFaixa.x) / uFaixa.y;
   float aindaFoto = smoothstep(uVarredura - 0.05, uVarredura + 0.05, ponto);
-  vec3 cor = gl_FragColor.rgb;
+  vec3 cor = sRGBTransferOETF(vec4(tonsNeutros(gl_FragColor.rgb), 1.0)).rgb;
   if (aindaFoto > 0.0) {
     vec2 dentro2 = step(vec2(0.0), uv) * step(uv, vec2(1.0));
     float dentro = dentro2.x * dentro2.y;
-    // Fora do quadro da foto a peça nasce da cor do palco, invisível em p=0.
-    cor = mix(cor, uCorPalco, aindaFoto * (1.0 - dentro) * (1.0 - uSolta));
+    // Fora do quadro da foto a peça ainda não existe: cresce a partir da borda.
+    vec2 passou = abs(uv - 0.5) - 0.5;
+    if (max(passou.x, passou.y) > uCresce) discard;
     float peso = aindaFoto * dentro;
+    #ifdef SEM_FOTO
+      if (aindaFoto > 0.5) discard; // atrás dela a própria foto já mostra a verdadeira
+    #endif
     if (uSolta > 0.0 && peso > 0.0) peso *= mix(1.0, vistoNaFoto(uv), uSolta);
     cor = mix(cor, texture2D(uFoto, uv).rgb, peso);
   }
-  // Fio de luz que acompanha a troca de foto para protótipo.
+  // Fio de luz que acompanha a troca de foto para protótipo. Só nas faces que ele
+  // atravessa: numa lateral, toda na mesma posição, acenderia a face inteira.
   float fio = (ponto - uVarredura) * uFaixa.y / 0.012;
-  cor += vec3(0.55, 0.75, 0.68) * exp(-fio * fio) * uSolta;
+  cor += vec3(0.55, 0.75, 0.68) * exp(-fio * fio) * uSolta * step(abs(vNormalOrigem.x), 0.5);
   // Seleção: a escolhida clareia de leve, as outras recuam para o fundo.
-  cor = mix(cor, uCorPalco * 1.25, uRecuo * 0.8);
+  cor = mix(cor, uCorRecuo, uRecuo * 0.8);
   cor += uRealce * 0.06;
   gl_FragColor.rgb = cor;
 }
@@ -130,8 +161,9 @@ const RECEITAS = {
   frente: (peca) => ({
     color: peca.cor, roughness: 0.42,
     clearcoat: BRILHO.test(peca.material) ? 1 : 0.25,
-    clearcoatRoughness: BRILHO.test(peca.material) ? 0.06 : 0.45,
+    clearcoatRoughness: BRILHO.test(peca.material) ? 0.03 : 0.45,
   }),
+  fechamento: (peca) => ({ color: peca.cor, roughness: 0.45 }),
   chapa: (peca) => ({ color: peca.cor, roughness: 0.62 }),
   fundo: (peca) => ({ color: peca.cor, roughness: 0.8 }),
   corpo: (peca) => ({ color: peca.cor, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.1 }),
@@ -139,7 +171,7 @@ const RECEITAS = {
   metal: () => ({ color: "#c3c6c6", roughness: 0.28, metalness: 1 }),
   inox: () => ({ color: "#b9bcbb", roughness: 0.3, metalness: 1 }),
   grafite: () => ({ color: "#5b5c5c", roughness: 0.32, metalness: 1 }),
-  aco: () => ({ color: "#1b1d1e", roughness: 0.6, metalness: 0.4 }),
+  aco: () => ({ color: "#6d7172", roughness: 0.5, metalness: 0.85 }),
   vidro: () => ({ color: "#08090a", roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03 }),
   visor: () => ({ color: "#191c1d", roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.03 }),
   luz: () => ({ color: "#10201c", emissive: "#9fd8c4", emissiveIntensity: 0.7, roughness: 0.4 }),
@@ -153,6 +185,8 @@ export function criarMaterial(nome, peca, comuns, daPeca) {
     ? new THREE.MeshPhysicalMaterial({ ...base, clearcoat, clearcoatRoughness })
     : new THREE.MeshStandardMaterial(base);
   if (nome === "pedra") material.defines.PEDRA = "";
+  // Peça fina como a torneira nunca casa com a foto: pegaria a cor da parede.
+  if (nome === "grafite" || nome === "luz") material.defines.SEM_FOTO = "";
   if (["frente", "chapa"].includes(nome) && MADEIRAS.test(peca.material)) material.defines.MADEIRA = "";
 
   material.onBeforeCompile = (shader) => {
@@ -161,9 +195,10 @@ export function criarMaterial(nome, peca, comuns, daPeca) {
       .replace("#include <common>", `#include <common>\n${VERTEX_DECLARA}`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>\n${VERTEX_CALCULA}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\n${FRAGMENTO_DECLARA}`)
+      .replace("#include <common>", `#include <common>\n${FRAGMENTO_DECLARA}\n${FRAGMENTO_TONS}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${FRAGMENTO_COR}`)
       .replace("#include <opaque_fragment>", "outgoingLight *= 1.0 - vEscuro;\n#include <opaque_fragment>")
+      .replace("#include <colorspace_fragment>", "") // já convertido em FRAGMENTO_FIM
       .replace("#include <dithering_fragment>", `#include <dithering_fragment>\n${FRAGMENTO_FIM}`);
   };
   return material;
@@ -203,16 +238,22 @@ export function criarAmbiente(renderizador) {
     objeto.position.set(...posicao);
     sala.add(objeto); sobras.push(g, m);
   };
-  painel("#a9b3ae", 0.55, [16, 9, 16], [0, 3, 0]);          // paredes
-  painel("#8d958f", 0.35, [15.8, 0.1, 15.8], [0, -1.4, 0]); // chão
-  painel("#fffaf0", 7, [5, 0.1, 3], [0, 7.2, 2]);           // teto de luz
-  painel("#fff6e6", 6, [0.1, 5, 1.6], [-7.6, 3.4, 4.5]);    // janela alta à esquerda
-  painel("#fff6e6", 6, [0.1, 5, 1.6], [-7.6, 3.4, 1.6]);
-  painel("#eaf4ff", 3, [0.1, 3.5, 4], [7.6, 3, 2]);         // luz fria à direita
-  painel("#ffffff", 2.4, [3, 4.5, 0.1], [2.5, 3.4, 7.7]);   // rebatedor atrás de quem olha
+  painel("#b7bfba", 0.85, [16, 15, 16], [0, 0, 0]);          // paredes
+  painel("#fffaf0", 6, [7, 0.1, 4], [0, 7.3, 1.5]);          // teto de luz
+  painel("#eaf4ff", 2.5, [0.1, 8, 4], [7.7, 0.5, 2]);        // luz fria à direita
+  // Atrás de quem olha: janelas estreitas com vãos escuros entre elas. São elas que
+  // correm pela laca quando o móvel gira. Descem abaixo do piso porque a câmera olha
+  // de cima, e o reflexo numa porta vertical aponta para baixo.
+  painel("#59635f", 0.5, [15.8, 14.8, 0.1], [0, 0, 7.8]);
+  painel("#59635f", 0.5, [0.1, 14.8, 15.8], [-7.8, 0, 0]);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) {
+    const largura = i % 3 === 1 ? 0.85 : 0.5, y = -5.6 + j * 3.4;
+    painel("#fffcf8", 3.2, [largura, 2.9, 0.1], [-5.95 + i * 1.7, y, 7.7]);
+    if (i < 5) painel("#fffcf8", 3.2, [0.1, 2.9, largura], [-7.7, y, 6 - i * 1.7]);
+  }
 
   const gerador = new THREE.PMREMGenerator(renderizador);
-  const alvo = gerador.fromScene(sala, 0.02);
+  const alvo = gerador.fromScene(sala, 0);
   gerador.dispose();
   sobras.forEach((s) => s.dispose());
   return alvo;

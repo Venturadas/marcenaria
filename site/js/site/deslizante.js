@@ -3,9 +3,10 @@
 import { criar } from "./dom.js";
 
 function descrever(p) {
-  if (p < 0.12) return "Montado, como na foto";
-  if (p < 0.45) return "Protótipo montado";
-  if (p < 0.75) return "Protótipo girado";
+  if (p < 0.1) return "Foto";
+  if (p < 0.4) return "Saindo da foto";
+  if (p < 0.6) return "De frente";
+  if (p < 0.85) return "Na folha de projeto";
   return "Peças separadas";
 }
 

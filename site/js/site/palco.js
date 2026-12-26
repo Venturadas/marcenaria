@@ -16,17 +16,30 @@ function mostrarFoto(img, projeto) {
   });
 }
 
+/* Mesma regra do motor 3D (cena3d/enquadramento.js): a foto cobre o palco quando
+   perde até 22%; se perderia mais, aparece inteira. Sem isso, a troca da foto pelo
+   3D daria um salto. */
+function enquadrarFoto(img, moldura, { largura, altura }) {
+  new ResizeObserver(() => {
+    const x = moldura.clientWidth / largura;
+    const y = moldura.clientHeight / altura;
+    img.style.objectFit = Math.min(x, y) / Math.max(x, y) > 0.78 ? "cover" : "contain";
+  }).observe(moldura);
+}
+
 /* Devolve a cena pronta ou null quando não há 3D.
-   aoPerder é chamado se a placa de vídeo derrubar o 3D no meio do caminho. */
-export async function montarPalco({ moldura, projeto, aoSelecionar, aoPerder }) {
+   aoMostrarFoto avisa que a foto chegou; aoPerder é chamado se a placa de vídeo derrubar o 3D no meio do caminho. */
+export async function montarPalco({ moldura, projeto, aoSelecionar, aoPerder, aoMostrarFoto }) {
   const img = moldura.querySelector("img");
   const tela = moldura.querySelector("canvas");
+  enquadrarFoto(img, moldura, projeto.foto);
   await mostrarFoto(img, projeto);
+  aoMostrarFoto?.();
 
   if (!projeto.pecas?.length) return null;
   let cena;
   try {
-    const { criarCena } = await import("/js/cena3d/cena.js");
+    const { criarCena } = await import("../cena3d/cena.js");
     cena = await criarCena(tela, projeto, { aoSelecionar });
   } catch (motivo) {
     console.info("Sem 3D neste aparelho; mostrando a foto.", motivo);
@@ -34,10 +47,7 @@ export async function montarPalco({ moldura, projeto, aoSelecionar, aoPerder }) 
   }
 
   moldura.classList.add("moldura--3d");
-  const vigia = new ResizeObserver(() => cena.redimensionar());
-  vigia.observe(moldura);
   tela.addEventListener("webglcontextlost", () => {
-    vigia.disconnect();
     moldura.classList.remove("moldura--3d");
     aoPerder?.();
   }, { once: true });

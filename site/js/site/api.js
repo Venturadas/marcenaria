@@ -1,22 +1,34 @@
-/* Conversa com o servidor. As páginas nunca chamam fetch direto: assim o
-   tratamento de erro e de demora fica num lugar só. */
+/* Lê o conteúdo do site, que mora em dois arquivos que o dono edita:
+     conteudo/projetos.json    lista de projetos
+     conteudo/marcenaria.json  nome, contatos e texto da oficina
+   Os endereços não começam com "/" para o site funcionar também dentro de uma
+   subpasta, como no GitHub Pages. */
 
 const LIMITE_MS = 12000;
 
-async function buscar(caminho) {
-  // Sem limite, uma conexão ruim deixaria a página "carregando" para sempre
-  const resposta = await fetch(caminho, {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(LIMITE_MS),
-  });
-  if (!resposta.ok) {
-    const erro = new Error(`O servidor respondeu ${resposta.status}`);
-    erro.status = resposta.status; // a página do projeto trata o 404 de outro jeito
+async function lerArquivo(caminho) {
+  // Sem limite, uma conexão ruim deixaria a página "carregando" para sempre.
+  // no-cache: confere se o arquivo mudou, para a edição do dono aparecer na hora.
+  const resposta = await fetch(caminho, { cache: "no-cache", signal: AbortSignal.timeout(LIMITE_MS) });
+  if (!resposta.ok) throw new Error(`${caminho}: o servidor respondeu ${resposta.status}`);
+  const texto = await resposta.text();
+  try {
+    return JSON.parse(texto);
+  } catch (erro) {
+    // O visitante vê só "não carregou"; aqui fica a pista para quem editou o arquivo
+    console.error(`${caminho} tem um erro de digitação (vírgula ou aspas sobrando ou faltando):`, erro.message);
     throw erro;
   }
-  return resposta.json();
 }
 
-export const buscarProjetos = () => buscar("/api/projetos");
-export const buscarProjeto = (slug) => buscar(`/api/projetos/${encodeURIComponent(slug)}`);
-export const buscarMarcenaria = () => buscar("/api/marcenaria");
+/* Só os publicados, com os destaques na frente. O resto mantém a ordem do arquivo. */
+export async function buscarProjetos() {
+  const todos = await lerArquivo("conteudo/projetos.json");
+  return todos
+    .filter((p) => p.publicado === true)
+    .sort((a, b) => Number(b.destaque === true) - Number(a.destaque === true))
+    // "/imagens/x.jpg" vira "imagens/x.jpg", pelo mesmo motivo da subpasta
+    .map((p) => ({ ...p, foto: { ...p.foto, url: p.foto.url.replace(/^\/+/, "") } }));
+}
+
+export const buscarMarcenaria = () => lerArquivo("conteudo/marcenaria.json");

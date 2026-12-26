@@ -1,5 +1,5 @@
 /* Página de um projeto: /projeto.html?slug=nome-do-projeto */
-import { buscarProjeto, buscarProjetos } from "./api.js";
+import { buscarProjetos } from "./api.js";
 import { preencherCotas } from "./cotas.js";
 import { criarDeslizante } from "./deslizante.js";
 import { porId } from "./dom.js";
@@ -34,6 +34,7 @@ function preencherFicha(projeto, pecas) {
   preencherCotas(porId("cotas"), projeto.medidas);
   porId("estimadas").hidden = !projeto.medidasEstimadas;
   porId("corte").hidden = !pecas.length;
+  porId("titulo-corte").textContent = `Lista de corte, ${contarPecas(pecas.length)}`;
   porId("detalhes").hidden = false;
 }
 
@@ -43,8 +44,6 @@ async function montar3D(projeto, pecas) {
   let progresso = 0;
 
   function montarLista(interativa) {
-    const dica = interativa ? " Escolha uma para achar no protótipo." : "";
-    porId("resumo-corte").textContent = `${contarPecas(pecas.length)}.${dica}`;
     lista = criarListaDePecas(porId("pecas"), pecas, { interativa, aoEscolher: (id) => cena?.selecionar(id) });
   }
   function semCena() {
@@ -71,15 +70,11 @@ async function montar3D(projeto, pecas) {
   cena.definirProgresso(progresso);
 }
 
-async function mostrarOutros() {
-  try {
-    const outros = (await buscarProjetos()).filter((p) => p.slug !== slug).slice(0, 3);
-    if (!outros.length) return;
-    mostrarProjetos(porId("lista-outros"), outros, { faixas: outros.length === 1 ? 1 : 0 });
-    porId("outros").hidden = false;
-  } catch {
-    // Extra da página: se falhar, a seção só não aparece
-  }
+function mostrarOutros(projetos) {
+  const outros = projetos.filter((p) => p.slug !== slug).slice(0, 3);
+  if (!outros.length) return;
+  mostrarProjetos(porId("lista-outros"), outros, { faixas: outros.length === 1 ? 1 : 0 });
+  porId("outros").hidden = false;
 }
 
 /* O botão já nasce apontando para o formulário; com WhatsApp ou e-mail
@@ -92,29 +87,25 @@ function ligarPedido(marca, projeto) {
   else if (marca.email) botao.href = linkEmail(marca.email, `Orçamento: ${projeto.titulo}`, mensagem);
 }
 
-async function buscarOuExplicar() {
-  if (!slug) {
-    mostrarErro("Projeto não encontrado", "O endereço está incompleto. Escolha um projeto na lista.", false);
-    return null;
-  }
-  try {
-    return await buscarProjeto(slug);
-  } catch (erro) {
-    if (erro.status === 404) mostrarErro("Projeto não encontrado", "Ele pode ter saído do ar ou o endereço está errado.", false);
-    else mostrarErro("O projeto não carregou", "Confira a internet e tente de novo.", true);
-    return null;
-  }
-}
-
 porId("tentar").addEventListener("click", () => location.reload());
 ligarMenu();
-const projeto = await buscarOuExplicar();
+
+let projetos = [];
+let projeto = null;
+try {
+  projetos = await buscarProjetos();
+  projeto = projetos.find((p) => p.slug === slug);
+  if (!projeto) mostrarErro("Projeto não encontrado", "Ele pode ter saído do ar.", false);
+} catch {
+  mostrarErro("O projeto não carregou", "Confira a internet e tente de novo.", true);
+}
+
 if (projeto) {
   const pecas = pecasDeCorte(projeto);
   preencherFicha(projeto, pecas);
   montar3D(projeto, pecas);
 }
-mostrarOutros();
+mostrarOutros(projetos);
 // Depois do título pronto, para a aba ficar "Projeto | Marcenaria"
 const marca = await preencherMarcenaria();
 if (projeto) ligarPedido(marca, projeto);

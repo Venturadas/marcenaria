@@ -8,6 +8,7 @@ import { ligarMenu } from "./menu.js";
 import { ligarOrcamento } from "./orcamento.js";
 import { montarPrancha } from "./prancha.js";
 import { criarFiltro, mostrarProjetos } from "./projetos.js";
+import { suavizarRolagem } from "./rolagem.js";
 
 function recado(texto) {
   const caixa = porId("lista-projetos");
@@ -20,7 +21,7 @@ async function iniciarProjetos() {
   try {
     projetos = await buscarProjetos();
   } catch {
-    aberturaSemProjeto("Os projetos não carregaram. Confira a internet e tente de novo.");
+    aberturaSemProjeto("Os projetos não carregaram.");
     recado("Os projetos não carregaram.");
     porId("tentar").hidden = false;
     montarPrancha(null);
@@ -28,8 +29,8 @@ async function iniciarProjetos() {
   }
 
   if (!projetos.length) {
-    aberturaSemProjeto("Conte o que você precisa e a gente desenha.");
-    recado("As fotos dos primeiros projetos entram aqui em breve.");
+    aberturaSemProjeto("");
+    recado("Fotos em breve.");
     montarPrancha(null);
     return;
   }
@@ -42,11 +43,12 @@ async function iniciarProjetos() {
   });
   ligarComodos(porId("casa"), projetos, filtrar);
   montarPrancha(projetos[0]);
-  abrirComProjeto(projetos[0]); // a API já manda o destaque primeiro
+  abrirComProjeto(projetos[0]); // o destaque já vem primeiro
 }
 
 porId("tentar").addEventListener("click", () => location.reload());
 ligarMenu();
+suavizarRolagem();
 desenharComodos(porId("casa"));
 const [marca] = await Promise.all([preencherMarcenaria(), iniciarProjetos()]);
 ligarOrcamento(marca);

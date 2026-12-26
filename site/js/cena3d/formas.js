@@ -8,7 +8,7 @@
    lado certo e entrega UMA geometria por material. Juntar tudo reduz muito o
    número de desenhos por quadro, que é o que pesa no celular.
    ========================================================================== */
-import * as THREE from "/vendor/three/three.module.js";
+import * as THREE from "../../vendor/three/three.module.js";
 
 export class Montador {
   #partes = new Map(); // nome do material → lista de geometrias

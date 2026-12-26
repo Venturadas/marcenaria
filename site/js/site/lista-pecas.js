@@ -10,6 +10,7 @@ export function criarListaDePecas(caixa, pecas, { interativa, aoEscolher }) {
   let escolhida = null;
 
   const lista = criar("ul", { classe: "pecas__lista" });
+  lista.dataset.lenisPrevent = ""; // com o mouse em cima, a roda move a lista, não a página
   for (const peca of pecas) {
     const cor = criar("span", { classe: "pecas__cor" });
     cor.style.backgroundColor = peca.cor || "";
@@ -46,7 +47,7 @@ export function criarListaDePecas(caixa, pecas, { interativa, aoEscolher }) {
     lista.append(criar("li", { filhos: [linha] }));
   }
 
-  const legenda = criar("p", { classe: "pecas__legenda", texto: "Largura × altura × profundidade, em milímetros" });
+  const legenda = criar("p", { classe: "pecas__legenda", texto: "Largura × altura × profundidade, em mm" });
   caixa.replaceChildren(legenda, lista);
 
   /* Traz a linha para a área visível DA LISTA. Não usamos scrollIntoView porque

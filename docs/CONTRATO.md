@@ -42,10 +42,20 @@ Opcionais da peça: "prateleiras" (inteiro, para CAIXA) e "detalhe": FORNO | GEL
 "medidasEstimadas": boolean no projeto → a página avisa "Medidas aproximadas, tiradas da foto".
 Peças cobrem no máximo 60 itens por projeto. `cor` pinta as faces que a foto não enxerga.
 
+## Cozinha em L
+Projeto pode ter "dobra": {"x","z"} e peças com "perna": true. Essas peças giram 90° em torno do eixo
+vertical da dobra (e deslizam para o lado, sem cobrir o resto) para aparecerem de frente na folha.
+
 ## Motor 3D — js/cena3d/cena.js
 export function criarCena(canvas, projeto, opcoes = {}) → Promise<Cena>
  opcoes: { aoSelecionar(peca|null), aoMudarRotulos }
- Cena: definirProgresso(p)  // 0 = foto real; 0.25 = móvel solto da foto; 0.6 = girado; 1 = peças separadas com medidas
+ Cena: definirProgresso(p) — roteiro "da foto para a folha de projeto":
+   0.00 foto real, em tela cheia no palco
+   0.20 a foto vira uma impressão em 3D (plano com borda) e o móvel começa a SAIR dela, em relevo
+   0.40 o móvel já solto gira até ficar DE FRENTE; a perna do L abre na `dobra` e também fica de frente
+   0.60 uma folha de projeto técnica surge atrás dele; as linhas são traçadas e as cotas aparecem
+   0.80 vista de frente completa sobre a folha: tudo visível, cotas gerais, legenda com nome e escala
+   1.00 as peças se destacam da folha em direção a quem olha, ainda de frente, mostrando o interior
        selecionar(pecaId|null), redimensionar(), destruir()
        permitirGiro(bool)   // arrastar para girar, sem bloquear rolagem vertical no toque
 Sem WebGL a Promise rejeita e a página mostra a foto normal + tabela de peças.
