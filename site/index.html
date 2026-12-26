@@ -62,33 +62,18 @@
       <button class="botao" id="tentar" type="button" hidden>Tentar de novo</button>
     </section>
 
-    <!-- 3. POR DENTRO: a foto real vira protótipo e se separa em peças com a rolagem.
-         data-modo: "rolagem" (palco preso), "controle" (controle deslizante, para quem
-         pede menos movimento) ou "foto" (sem 3D). -->
-    <section class="dentro" id="dentro" data-modo="rolagem" data-etapa="0" aria-labelledby="titulo-dentro">
-      <div class="dentro__preso" data-preso>
-        <div class="dentro__cabeca">
-          <h2 id="titulo-dentro">Por dentro do projeto</h2>
-          <a class="dentro__pular" href="#ambientes">Pular</a>
-        </div>
-        <div class="dentro__palco">
-          <div class="moldura" id="moldura">
-            <img class="moldura__foto" id="foto" alt="">
-            <canvas class="moldura__tela" id="tela" aria-hidden="true"></canvas>
-          </div>
-          <div class="deslizante" id="deslizante" hidden></div>
-        </div>
-        <nav class="passos" id="passos" aria-label="Etapas do 3D">
-          <button type="button" data-passo="0">Foto</button>
-          <button type="button" data-passo="1">Saindo da foto</button>
-          <button type="button" data-passo="2">De frente</button>
-          <button type="button" data-passo="3">Medidas</button>
-          <button type="button" data-passo="4">Peças</button>
-        </nav>
-        <div class="dentro__pecas" id="fita">
-          <div class="pecas pecas--fita" id="pecas" role="region" aria-label="Peças do móvel"></div>
-          <a class="botao" id="ver-projeto" href="#projetos">Abrir o projeto</a>
-        </div>
+    <!-- 3. POR DENTRO: "Visualizar projeto" tira o móvel da foto e o separa em peças.
+         Os botões são criados em js/site/vistas.js. -->
+    <section class="dentro" id="dentro" aria-labelledby="titulo-dentro">
+      <h2 id="titulo-dentro">Por dentro do projeto</h2>
+      <div class="moldura" id="moldura">
+        <img class="moldura__foto" id="foto" alt="">
+        <canvas class="moldura__tela" id="tela" aria-hidden="true"></canvas>
+      </div>
+      <div class="vistas" id="vistas"></div>
+      <div class="dentro__pecas" id="fita">
+        <div class="pecas pecas--fita" id="pecas" role="region" aria-label="Peças do móvel"></div>
+        <a class="botao botao--contorno" id="ver-projeto" href="#projetos">Abrir o projeto completo</a>
       </div>
     </section>
 

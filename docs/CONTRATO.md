@@ -61,6 +61,10 @@ export function criarCena(canvas, projeto, opcoes = {}) → Promise<Cena>
 Sem WebGL a Promise rejeita e a página mostra a foto normal + tabela de peças.
 Outro módulo puro: js/cena3d/calibracao.js export calcularCamera({cantos, medidas, foto}) (sem DOM).
 
+## Vistas — js/site/vistas.js
+A foto fica parada até o clique em "Visualizar projeto", que anima até 1.00. Depois, os botões
+Foto (0), Medidas (0.80) e Peças (1.00) trocam a vista. A rolagem da página não mexe no 3D.
+
 ## Divisão de arquivos (cada agente só edita os seus)
 - Motor 3D: sitejs/cena3d/**
 - Vitrine: site/index.html, site/projeto.html, site/css/site.css, site/js/site/**

@@ -1,7 +1,6 @@
 /* Página de um projeto: /projeto.html?slug=nome-do-projeto */
 import { buscarProjetos } from "./api.js";
 import { preencherCotas } from "./cotas.js";
-import { criarDeslizante } from "./deslizante.js";
 import { porId } from "./dom.js";
 import { contarPecas, linkEmail, linkWhatsapp, lugarEAno, pecasDeCorte } from "./formato.js";
 import { criarListaDePecas } from "./lista-pecas.js";
@@ -9,6 +8,7 @@ import { preencherMarcenaria } from "./marcenaria.js";
 import { montarPalco } from "./palco.js";
 import { montarPrancha } from "./prancha.js";
 import { mostrarProjetos } from "./projetos.js";
+import { criarVistas } from "./vistas.js";
 
 const slug = new URLSearchParams(location.search).get("slug");
 const ficha = porId("ficha");
@@ -41,7 +41,6 @@ function preencherFicha(projeto, pecas) {
 async function montar3D(projeto, pecas) {
   let cena = null;
   let lista;
-  let progresso = 0;
 
   function montarLista(interativa) {
     lista = criarListaDePecas(porId("pecas"), pecas, { interativa, aoEscolher: (id) => cena?.selecionar(id) });
@@ -49,15 +48,12 @@ async function montar3D(projeto, pecas) {
   function semCena() {
     cena = null;
     ficha.dataset.semCena = "";
-    porId("deslizante").hidden = true;
+    vistas.desligar();
     montarLista(false);
   }
 
   montarLista(true);
-  criarDeslizante(porId("deslizante"), (p) => {
-    progresso = p;
-    cena?.definirProgresso(p);
-  });
+  const vistas = criarVistas(porId("vistas"), porId("moldura"));
 
   cena = await montarPalco({
     moldura: porId("moldura"),
@@ -66,8 +62,7 @@ async function montar3D(projeto, pecas) {
     aoPerder: semCena,
   });
   if (!cena) return semCena();
-  cena.permitirGiro(true);
-  cena.definirProgresso(progresso);
+  vistas.ligar(cena);
 }
 
 function mostrarOutros(projetos) {

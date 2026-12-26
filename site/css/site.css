@@ -176,30 +176,17 @@ ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
 .moldura--3d .moldura__foto { visibility: hidden; }
 .moldura--3d.moldura--parada .moldura__foto { visibility: visible; z-index: 1; pointer-events: none; }
 
-.deslizante {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e2);
-  color: var(--papel);
+/* Botões do palco: primeiro "Visualizar projeto", depois as três vistas */
+.vistas { display: grid; justify-items: center; padding: var(--e2) var(--margem); }
+.vistas .botao { min-height: 56px; padding-inline: 2rem; font-size: 1.15rem; }
+.vistas__grupo { display: flex; gap: 0.25rem; padding: 0.35rem; border-radius: 99px; background: rgb(250 246 239 / 0.12); }
+.vistas__grupo button {
+  min-height: 46px; padding: 0 clamp(1rem, 4vw, 1.75rem); border: 0; border-radius: 99px; background: none;
+  color: var(--papel); font-weight: 600; cursor: pointer; transition: background-color 0.25s;
 }
-.deslizante button {
-  min-height: 48px; padding: 0 0.25rem; border: 0; background: none; font-weight: 600; cursor: pointer;
-}
-.deslizante button:hover { text-decoration: underline; text-underline-offset: 0.35em; }
-.deslizante input {
-  --p: 0;
-  appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: grab;
-}
-.deslizante input:active { cursor: grabbing; }
-.deslizante input::-webkit-slider-runnable-track {
-  height: 4px; border-radius: 2px;
-  background: linear-gradient(to right, var(--papel) calc(var(--p) * 100%), var(--linha-clara) 0);
-}
-.deslizante input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--linha-clara); }
-.deslizante input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--papel); }
-.deslizante input::-webkit-slider-thumb {
-  appearance: none; width: 18px; height: 34px; margin-top: -15px;
-  border: 0; border-radius: var(--raio); background: var(--papel);
-}
-.deslizante input::-moz-range-thumb { width: 18px; height: 34px; border: 0; border-radius: var(--raio); background: var(--papel); }
+.vistas__grupo button:hover { background: rgb(250 246 239 / 0.12); }
+.vistas__grupo button[aria-pressed="true"] { background: var(--papel); color: var(--grafite); }
+.vistas [hidden] { display: none; }
 
 /* Medidas gerais: três colunas com um traço de cota em cima de cada número */
 .cotas { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e3); }
@@ -234,17 +221,21 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 
 /* --- 3. Por dentro: o palco 3D -------------------------------------------------- */
 
-.dentro { background: var(--cafe); color: var(--papel); border-radius: var(--raio-g); }
-.dentro__preso { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e2); padding: 5.5rem 0 var(--e3); }
-.dentro__cabeca { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e2); padding: 0 var(--margem); }
-.dentro h2 { font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.6rem); }
-.dentro__pular { padding: 0.6rem 0; text-underline-offset: 0.3em; }
-.dentro__palco .moldura { height: min(66svh, 123vw); }
-.dentro__palco .deslizante { padding: var(--e1) var(--margem); }
-.dentro__pecas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e2); min-width: 0; padding: 0 var(--margem); }
-.dentro__pecas .botao { justify-self: start; white-space: nowrap; }
-.dentro:not([data-modo="rolagem"]) :is(.passos, .dentro__pular),
-.dentro[data-modo="foto"] .deslizante { display: none; }
+/* Título, 3D e botões cabem juntos numa tela; a fita de peças vem logo abaixo */
+.dentro { padding: 5.5rem 0 var(--e4); background: var(--cafe); color: var(--papel); border-radius: var(--raio-g); }
+.dentro h2 { padding: 0 var(--margem) var(--e2); font-size: clamp(1.7rem, 1.2rem + 1.7vw, 2.6rem); }
+.dentro .moldura { height: clamp(18rem, 100svh - 17rem, 56rem); }
+@media (max-width: 859px) {
+  .dentro { padding-top: var(--e4); }
+  .dentro .moldura { height: clamp(15rem, min(123vw, 100svh - 16rem), 48rem); }
+}
+/* O lugar da fita fica reservado: ela aparece sem empurrar a página */
+.dentro__pecas {
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--e2); padding: 0 var(--margem);
+  opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0.4s;
+}
+.dentro__pecas.visivel { opacity: 1; visibility: visible; }
+.dentro__pecas .pecas { width: 100%; }
 
 /* Peças numa fita que corre para o lado. Uma lista rolando para baixo dentro do
    palco prenderia o dedo de quem só quer descer a página. */
@@ -258,39 +249,6 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 .pecas--fita .pecas__nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pecas--fita .pecas__material { display: none; }
 .pecas--fita .pecas__medida { grid-column: 2; grid-row: 2; }
-
-.passos { display: flex; justify-content: center; gap: 0.35rem; }
-.passos button {
-  min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 99px; background: rgb(250 246 239 / 0.1);
-  font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 0.25s;
-}
-.passos button:hover { background: rgb(250 246 239 / 0.2); }
-.passos button[aria-current] { background: var(--papel); color: var(--grafite); }
-
-/* Palco preso: a mesma condição está em js/site/palco-inicio.js */
-@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
-  .dentro[data-modo="rolagem"] { height: 430vh; }
-  .dentro[data-modo="rolagem"] .dentro__preso {
-    position: sticky; top: 0; height: calc(100svh - var(--barra));
-    grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--e1);
-    padding: 5rem 0 var(--e2); /* em cima, o espaço do menu flutuante */
-  }
-  .dentro[data-modo="rolagem"] :is(.dentro__palco, .moldura) { height: 100%; min-height: 0; }
-  .dentro[data-modo="rolagem"] .deslizante { display: none; }
-  /* A fita de peças só aparece na última etapa, no lugar dos passos */
-  .dentro[data-modo="rolagem"] :is(.passos, .dentro__pecas) { grid-area: 3 / 1; align-self: center; transition: opacity 0.35s, visibility 0.35s; }
-  .dentro[data-modo="rolagem"] .dentro__pecas { grid-template-columns: minmax(0, 1fr) auto; align-items: center; opacity: 0; visibility: hidden; }
-  .dentro[data-modo="rolagem"][data-etapa="4"] .dentro__pecas { opacity: 1; visibility: visible; }
-  .dentro[data-modo="rolagem"][data-etapa="4"] .passos { opacity: 0; visibility: hidden; }
-}
-@media (max-width: 859px) {
-  .dentro[data-modo="rolagem"] .dentro__preso { padding-top: var(--e3); }
-  .dentro[data-modo="rolagem"] .dentro__pecas { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
-  .dentro__pecas .botao { min-height: 44px; }
-  .passos { gap: 0.25rem; padding: 0 var(--margem); }
-  /* Cinco nomes não cabem: só o da etapa atual fica escrito, os outros viram traços */
-  .passos button:not([aria-current]) { flex: 0 1 2.75rem; min-width: 1.5rem; padding: 0; overflow: hidden; text-indent: 200%; background: linear-gradient(rgb(250 246 239 / 0.35) 0 0) center / 100% 4px no-repeat; border-radius: 0; }
-}
 
 /* --- 4. Ambientes ---------------------------------------------------------------- */
 
@@ -463,8 +421,7 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 
 /* --- Página de projeto -------------------------------------------------------- */
 
-.ficha__palco { background: var(--cafe); color: var(--papel); }
-.ficha__palco .deslizante { padding: 0 var(--margem) var(--e1); }
+.ficha__palco { padding-top: 4.5rem; background: var(--cafe); color: var(--papel); } /* em cima, o espaço do menu */
 .ficha__palco .moldura { height: min(62svh, 123vw); }
 .ficha__texto { padding: var(--e4) var(--margem) var(--e5); }
 .ficha__texto h1 { font-size: clamp(2rem, 1.6rem + 1.1vw, 2.7rem); }
@@ -487,7 +444,7 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 @media (max-width: 859px) and (min-height: 560px) {
   /* No celular o palco encolhe um pouco e acompanha a lista de corte */
   .ficha:not([data-sem-cena]) .ficha__palco { position: sticky; top: 0; z-index: 5; }
-  .ficha:not([data-sem-cena]) .moldura { height: 46svh; }
+  .ficha:not([data-sem-cena]) .moldura { height: 40svh; }
 }
 @media (min-width: 860px) {
   .ficha[data-estado]:not([data-estado="erro"]) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(24rem, 32vw, 32rem); align-items: start; }
@@ -496,7 +453,6 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
     display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100svh; min-height: 420px;
   }
   .ficha__palco .moldura { height: 100%; min-height: 0; }
-  .ficha__palco .deslizante { padding-bottom: var(--e2); }
   .ficha__texto { padding: 6.5rem clamp(1.5rem, 2.5vw, 3rem) var(--e6); }
 }
 
