@@ -37,7 +37,9 @@ export async function preencherMarcenaria() {
   for (const bloco of document.querySelectorAll('[data-bloco="sobre"]')) bloco.hidden = !sobre;
 
   ligar("whatsapp", linkWhatsapp(marca.whatsapp, "Olá! Vi o site de vocês e quero um orçamento de móvel planejado."));
-  ligar("email", marca.email && `mailto:${marca.email}`, marca.email);
+  // avisoEmail é opcional: no modelo, avisa que o endereço é só de teste
+  const textoEmail = marca.avisoEmail ? `${marca.email} (${marca.avisoEmail})` : marca.email;
+  ligar("email", marca.email && `mailto:${marca.email}`, textoEmail);
   const instagram = usuarioDoInstagram(marca.instagram);
   ligar("instagram", instagram && `https://www.instagram.com/${encodeURIComponent(instagram)}/`, `@${instagram}`);
   return marca;
