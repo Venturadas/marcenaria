@@ -1,6 +1,8 @@
 # Marcenaria
 
 Site institucional para marceneiros: a foto real do móvel vira um protótipo 3D e se separa em peças, com medidas.
+
+O site é um meio de contato. O 3D só apresenta os móveis já feitos: a visita, a medição e o preço são com o marceneiro.
 É HTML, CSS e JavaScript puros, sem banco de dados e sem servidor próprio.
 
 ## Como rodar

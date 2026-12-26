@@ -72,6 +72,11 @@ export class Enquadramento {
     cam.fov = 2 * Math.atan(tangente) / GRAUS;
     const visto = new THREE.Vector3(x * meia, y * meia, -meia / tangente);
     cam.position.copy(this.pivo).sub(visto.applyQuaternion(cam.quaternion));
+    // Em tela larga e baixa a câmera recua muito. O alcance dela vai junto: com um
+    // limite fixo, o móvel ficava além do que ela enxerga e sumia.
+    const recuo = meia / tangente;
+    cam.near = Math.max(0.2, recuo * 0.1);
+    cam.far = Math.max(80, recuo * 2);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
   }

@@ -20,7 +20,7 @@ export function diagramar({ corpo, perna, planta, proporcaoFoto, tela }) {
     d = montar(texto, { corpo, perna, planta, proporcaoFoto, emPe });
     const { x0, x1, y0, y1 } = d.papel;
     const pixelsPorMm = Math.min(tela.largura / (x1 - x0), tela.altura / (y1 - y0)) * 0.92;
-    texto = Math.min(Math.max(emPe || tela.largura < 600 ? 10.5 : 12.5, tela.altura * 0.0135), 18) / pixelsPorMm;
+    texto = Math.min(Math.max(emPe || tela.largura < 600 || tela.altura < 450 ? 10.5 : 12.5, tela.altura * 0.0135), 18) / pixelsPorMm;
   }
   return d;
 }

@@ -26,7 +26,7 @@ function preencherFicha(projeto, pecas) {
   ficha.dataset.estado = "pronto";
   document.title = projeto.titulo;
   document.querySelector('meta[name="description"]').content =
-    projeto.descricao || `${projeto.titulo}: foto real, protótipo 3D e lista de corte com ${contarPecas(pecas.length)}.`;
+    projeto.descricao || `${projeto.titulo}: foto real, medidas e ${contarPecas(pecas.length)}.`;
 
   porId("titulo").textContent = projeto.titulo;
   porId("local").textContent = lugarEAno(projeto);

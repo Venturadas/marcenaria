@@ -26,8 +26,8 @@ function cartao(projeto) {
     filhos: [`${metros(medidas.largura)} de largura`, contarPecas(pecasDeCorte(projeto).length)].map((texto) => criar("li", { texto })),
   });
   // Um link só. O CSS estica a área dele por cima do cartão: tocar na foto também abre.
-  const botao = criar("a", { classe: "botao cartao__botao", href: enderecoDoProjeto(projeto), filhos: [iconeCubo(), "Ver projeto em 3D"] });
-  botao.setAttribute("aria-label", `Ver projeto em 3D: ${titulo}`);
+  const botao = criar("a", { classe: "botao cartao__botao", href: enderecoDoProjeto(projeto), filhos: [iconeCubo(), "Ver este móvel"] });
+  botao.setAttribute("aria-label", `Ver este móvel: ${titulo}`);
   return criar("li", { classe: "cartao", filhos: [fotos, criar("h3", { texto: titulo }), dados, botao] });
 }
 

@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Móveis sob medida</title>
-  <meta name="description" content="Marcenaria de móveis planejados. Você vê o móvel em 3D antes do corte, com a medida de cada peça. Conheça os projetos e peça um orçamento.">
+  <meta name="description" content="Marcenaria de móveis planejados. Vamos até você, medimos o espaço e passamos o preço. Conheça os projetos e peça um orçamento.">
   <meta name="theme-color" content="#2f211a">
   <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Baixa estes arquivos ao mesmo tempo, em vez de um esperar o outro -->
@@ -28,7 +28,7 @@
       <a href="#projetos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 14l5-4 4 4 3-2 4 3"/></svg><span>Projetos</span></a>
       <a href="#dentro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Por dentro</span></a>
       <a href="#etapas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v8H4zM8 8v4M12 8v5M16 8v4"/></svg><span>Etapas</span></a>
-      <a href="#orcamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Orçamento</span></a>
+      <a href="#orcamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Pedir orçamento</span></a>
     </nav>
   </header>
 
@@ -46,7 +46,7 @@
       </div>
       <canvas class="inicio__sala" id="sala" aria-hidden="true"></canvas>
       <div class="inicio__pe">
-        <p>Veja cada peça em 3D antes do corte.</p>
+        <p>Vamos até você, medimos e passamos o preço.</p>
         <div class="inicio__acoes">
           <a class="botao" href="#orcamento">Pedir orçamento</a>
           <a class="botao botao--contorno" href="#projetos">Ver projetos</a>
@@ -58,7 +58,7 @@
     <section class="secao projetos" id="projetos" aria-labelledby="titulo-projetos">
       <div class="secao__cabeca">
         <h2 id="titulo-projetos">Projetos</h2>
-        <p>Abra um projeto e veja o móvel em 3D.</p>
+        <p>Móveis que já fizemos.</p>
         <div class="filtro" id="filtro" role="group" aria-label="Filtrar por cômodo" hidden></div>
       </div>
       <p class="so-leitor" id="aviso-filtro" role="status"></p>
@@ -71,7 +71,7 @@
     <!-- 3. POR DENTRO: "Visualizar projeto" tira o móvel da foto e o separa em peças.
          Os botões são criados em js/site/vistas.js. -->
     <section class="dentro" id="dentro" aria-labelledby="titulo-dentro">
-      <h2 id="titulo-dentro">Por dentro do projeto</h2>
+      <h2 id="titulo-dentro">Por dentro do móvel</h2>
       <div class="moldura" id="moldura">
         <img class="moldura__foto" id="foto" alt="">
         <canvas class="moldura__tela" id="tela" aria-hidden="true"></canvas>
@@ -103,13 +103,13 @@
     <section class="secao secao--areia" id="etapas" aria-labelledby="titulo-etapas">
       <div class="secao__cabeca">
         <h2 id="titulo-etapas">Como funciona</h2>
-        <p>Da medição à instalação.</p>
+        <p>Do primeiro contato à instalação.</p>
       </div>
       <ol class="regua">
-        <li>Medição<span>Medimos o espaço na sua casa.</span></li>
-        <li>Projeto 3D<span>Você vê e ajusta antes do corte.</span></li>
-        <li>Produção<span>Cada peça sai com a medida certa.</span></li>
-        <li>Instalação<span>Montamos e regulamos tudo.</span></li>
+        <li>Contato<span>Você conta o que precisa.</span></li>
+        <li>Visita<span>Vamos até você e medimos o espaço.</span></li>
+        <li>Orçamento<span>Você recebe o valor e o prazo.</span></li>
+        <li>Produção e instalação<span>Fazemos e montamos na sua casa.</span></li>
       </ol>
     </section>
 
@@ -117,6 +117,7 @@
     <section class="secao orcamento" id="orcamento" aria-labelledby="titulo-orcamento">
       <div class="orcamento__texto">
         <h2 id="titulo-orcamento">Peça seu orçamento</h2>
+        <p>Mande seu pedido e combinamos a visita.</p>
         <p data-marca="sobre"></p>
         <div class="orcamento__direto">
           <a data-marca="email" hidden></a>
@@ -191,6 +192,6 @@
     </div>
   </footer>
 
-  <noscript><p class="sem-script">Para ver os projetos em 3D, ative o JavaScript do navegador.</p></noscript>
+  <noscript><p class="sem-script">Para ver os projetos, ative o JavaScript do navegador.</p></noscript>
 </body>
 </html>

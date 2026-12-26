@@ -62,7 +62,7 @@ export function criarVistas(caixa, moldura, { aoMudarVista } = {}) {
     if (cena) return abrir();
     // O 3D ainda está baixando: avisa e abre sozinho quando chegar
     pedido = true;
-    visualizar.textContent = "Preparando o 3D…";
+    visualizar.textContent = "Preparando…";
   });
 
   moldura.classList.add("moldura--parada");
