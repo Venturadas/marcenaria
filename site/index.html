@@ -7,6 +7,12 @@
   <meta name="description" content="Marcenaria de móveis planejados. Você vê o móvel em 3D antes do corte, com a medida de cada peça. Conheça os projetos e peça um orçamento.">
   <meta name="theme-color" content="#2f211a">
   <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Baixa estes arquivos ao mesmo tempo, em vez de um esperar o outro -->
+  <link rel="modulepreload" href="js/cena3d/sala.js">
+  <link rel="modulepreload" href="js/cena3d/materiais.js">
+  <link rel="modulepreload" href="vendor/three/three.module.js">
+  <link rel="modulepreload" href="vendor/three/three.core.js">
+  <link rel="modulepreload" href="vendor/three/addons/geometries/RoundedBoxGeometry.js">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/site.css">
   <script defer src="js/site/aviso-arquivo.js"></script>
@@ -32,7 +38,12 @@
          #sala-area só marca o espaço onde o móvel deve caber. -->
     <section class="inicio" id="inicio" aria-label="Início">
       <h1>Móveis sob medida</h1>
-      <div class="inicio__area" id="sala-area"></div>
+      <div class="inicio__area" id="sala-area">
+        <picture>
+          <source media="(max-width: 859px) and (orientation: portrait), (max-width: 700px)" srcset="imagens/sala-celular.webp">
+          <img class="inicio__imagem" src="imagens/sala.webp" alt="Móvel de sala com painel ripado, rack e estante" fetchpriority="high">
+        </picture>
+      </div>
       <canvas class="inicio__sala" id="sala" aria-hidden="true"></canvas>
       <div class="inicio__pe">
         <p>Veja cada peça em 3D antes do corte.</p>
@@ -108,8 +119,18 @@
         <h2 id="titulo-orcamento">Peça seu orçamento</h2>
         <p data-marca="sobre"></p>
         <div class="orcamento__direto">
-          <a data-marca="whatsapp" target="_blank" rel="noopener" hidden>Chamar no WhatsApp</a>
           <a data-marca="email" hidden></a>
+          <a data-marca="whatsapp" target="_blank" rel="noopener" hidden>Chamar no WhatsApp</a>
+          <!-- Só aparece enquanto o número não está em conteudo/marcenaria.json -->
+          <details class="add-zap" id="add-zap" hidden>
+            <summary>Adicione o WhatsApp</summary>
+            <form id="form-zap">
+              <label for="f-zap">Número com DDD</label>
+              <input id="f-zap" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="(11) 90000-0000" aria-describedby="aviso-zap">
+              <button class="botao" type="submit">Usar este número</button>
+              <p id="aviso-zap" role="status"></p>
+            </form>
+          </details>
           <a data-marca="instagram" target="_blank" rel="noopener" hidden></a>
         </div>
       </div>
@@ -128,23 +149,29 @@
           </select>
           <p class="campo__erro" id="erro-comodo" hidden>Escolha o cômodo.</p>
         </div>
+        <!-- Uma linha de medida por móvel ou parede. As linhas são criadas em js/site/medidas.js -->
         <fieldset class="campo">
           <legend>Medidas em metros <span>(se souber)</span></legend>
-          <div class="campo__medidas">
-            <label>Largura<input name="largura" inputmode="decimal" maxlength="8" placeholder="3,10"></label>
-            <label>Altura<input name="altura" inputmode="decimal" maxlength="8" placeholder="2,70"></label>
-            <label>Profundidade<input name="profundidade" inputmode="decimal" maxlength="8" placeholder="0,60"></label>
-          </div>
+          <ol class="lugares" id="lugares"></ol>
+          <button class="botao botao--contorno" id="mais-medida" type="button">Adicionar outra medida</button>
         </fieldset>
         <div class="campo">
           <label for="f-mensagem">O que você imagina <span>(opcional)</span></label>
           <textarea id="f-mensagem" name="mensagem" rows="4" maxlength="900"></textarea>
         </div>
+        <div class="campo">
+          <label for="f-fotos">Fotos do lugar <span>(opcional, até 8)</span></label>
+          <!-- O campo de arquivo fica invisível; quem aparece é o rótulo em forma de botão -->
+          <input class="so-leitor" id="f-fotos" type="file" accept="image/*" multiple>
+          <ul class="fotos" id="fotos"></ul>
+          <label class="botao botao--contorno" for="f-fotos">Adicionar fotos</label>
+          <p class="campo__aviso" id="aviso-fotos" role="status"></p>
+        </div>
         <div class="formulario__envio">
           <button class="botao" id="enviar" type="submit">Montar mensagem</button>
           <p>Nada fica salvo neste site.</p>
         </div>
-        <p class="formulario__retorno" id="retorno" role="status"></p>
+        <div class="formulario__retorno" id="retorno" role="status"></div>
       </form>
     </section>
   </main>

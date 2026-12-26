@@ -5,6 +5,7 @@ import { desenharComodos, ligarComodos } from "./comodos.js";
 import { criar, porId } from "./dom.js";
 import { preencherMarcenaria } from "./marcenaria.js";
 import { ligarMenu } from "./menu.js";
+import { ligarNumero } from "./numero.js";
 import { ligarOrcamento } from "./orcamento.js";
 import { abrirPalco, esconderPalco } from "./palco-inicio.js";
 import { criarFiltro, mostrarProjetos } from "./projetos.js";
@@ -47,6 +48,7 @@ abrirSala();
 ligarMenu();
 desenharComodos(porId("casa"));
 const [marca] = await Promise.all([preencherMarcenaria(), iniciarProjetos()]);
+ligarNumero(marca); // antes do orçamento, que precisa saber para onde enviar
 ligarOrcamento(marca);
 
 // Quem chega por /#orcamento foi levado ao lugar antes de as fotos entrarem: reposiciona

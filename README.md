@@ -22,3 +22,12 @@ Para publicar, envie a pasta `site/` para qualquer hospedagem de site estático.
 
 O significado de cada campo dos projetos está em `docs/CONTRATO.md`.
 As medidas da cozinha de exemplo são aproximadas, calculadas a partir das fotos.
+
+## Orçamento com fotos
+
+O site não tem servidor: as fotos vão pelo "compartilhar" do celular, junto com a mensagem, e o visitante escolhe
+o WhatsApp e a conversa. Sem fotos, o botão abre direto a conversa da marcenaria com o texto pronto.
+Enquanto `whatsapp` estiver vazio em `marcenaria.json`, aparece "Adicione o WhatsApp", que vale só no aparelho de quem digitou.
+
+A imagem de espera da abertura (`imagens/sala.webp` e `sala-celular.webp`) é a primeira cena de `js/cena3d/sala.js`:
+se mudar o móvel, troque também as imagens.

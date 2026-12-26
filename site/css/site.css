@@ -86,10 +86,13 @@ ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
 .inicio h1 { font-size: min(8.7vw, 21svh, 9.4rem); font-weight: 720; line-height: 0.95; letter-spacing: -0.045em; text-align: center; white-space: nowrap; }
 .inicio__area { margin: -1.5rem 0 0.5rem; }
 .inicio__sala { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.inicio__sala { opacity: 0; transition: opacity 0.9s; }
+.inicio__sala { opacity: 0; transition: opacity 0.4s; }
 .inicio--3d .inicio__sala { opacity: 1; }
-/* Sem WebGL: a mesma cena em imagem parada */
-.inicio--imagem .inicio__area { background: url("../imagens/sala.webp") center / contain no-repeat; }
+/* Imagem de espera: passa 12% de cada lado da área, porque inclui as sombras do móvel.
+   Só some depois que o 3D já está por cima, para não piscar. */
+.inicio__area { position: relative; }
+.inicio__imagem { position: absolute; inset: -12%; width: 124%; max-width: none; height: 124%; object-fit: contain; pointer-events: none; }
+.inicio--3d .inicio__imagem { opacity: 0; transition: opacity 0.4s 0.35s; }
 .inicio__pe { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem var(--e3); }
 .inicio__pe p { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.5rem); font-weight: 560; }
 .inicio__acoes { display: flex; gap: 0.6rem; }
@@ -312,7 +315,7 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 .campo { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
 .campo label, .campo legend { display: block; padding: 0; font-weight: 600; }
 .campo :is(label, legend) span { font-weight: 400; color: var(--grafite-suave); }
-.campo :is(input, select, textarea) {
+.campo :is(input:not([type="file"]), select, textarea) {
   display: block; width: 100%; min-height: 52px; margin-top: 0.4rem; padding: 0.75rem 0.9rem;
   border: 1px solid var(--grafite-suave); border-radius: var(--raio); background-color: var(--papel); font-weight: 400;
 }
@@ -325,9 +328,34 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 .campo__medidas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e2); margin-top: 0.5rem; }
 .campo__medidas label { font-size: var(--texto-p); font-weight: 500; }
 .campo__medidas input { font-size: var(--texto-m); }
+/* Uma ficha por lugar medido */
+.lugares { display: grid; gap: var(--e2); margin: 0.5rem 0 var(--e2); }
+.lugar { position: relative; padding: 1rem; border-radius: var(--raio); background: var(--areia); }
+.lugar > label { font-size: var(--texto-p); font-weight: 500; }
+.lugar > label input { font-size: var(--texto-m); }
+.lugar__tirar { position: absolute; top: 0.35rem; right: 0.6rem; min-height: 44px; padding: 0 0.5rem; border: 0; background: none; font-size: var(--texto-p); text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.lugares:not(:has(.lugar + .lugar)) .lugar__tirar { display: none; } /* com uma só, não há o que tirar */
+.lugar .campo__medidas { gap: 0.6rem; }
+.lugar .campo__medidas input { padding-inline: 0.7rem; }
+
+/* Miniaturas das fotos escolhidas */
+.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.6rem; margin: 0.6rem 0; }
+.fotos li { position: relative; }
+.fotos img { width: 100%; aspect-ratio: 1; border-radius: var(--raio); object-fit: cover; }
+.fotos button { position: absolute; right: 0.3rem; top: 0.3rem; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--cafe); color: var(--papel); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.campo { position: relative; } /* segura aqui dentro o campo de arquivo invisível */
+.campo label.botao { display: inline-flex; padding: 0 var(--e3); }
+#f-fotos:focus-visible ~ label.botao { outline: 3px solid var(--caramelo); outline-offset: 3px; }
+.campo__aviso { margin-top: 0.5rem; font-size: 0.95rem; color: var(--grafite-suave); }
+
+.add-zap summary { padding: 0.6rem 0; font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; cursor: pointer; }
+.add-zap form { display: grid; justify-items: start; gap: 0.6rem; padding-bottom: 0.75rem; }
+.add-zap label { font-weight: 600; }
+.add-zap input { width: 100%; max-width: 20rem; min-height: 52px; padding: 0.75rem 0.9rem; border: 1px solid var(--grafite-suave); border-radius: var(--raio); background: var(--papel); }
+
 .formulario__envio { grid-column: 1 / -1; display: grid; gap: var(--e2); justify-items: start; }
 .formulario__envio p { font-size: 0.95rem; }
-.formulario__retorno { grid-column: 1 / -1; font-weight: 600; }
+.formulario__retorno { grid-column: 1 / -1; display: grid; justify-items: start; gap: 0.75rem; }
 .formulario__retorno:empty { display: none; }
 @media (min-width: 700px) {
   .campo--meio { grid-column: span 1; }

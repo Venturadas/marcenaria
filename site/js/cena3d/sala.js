@@ -369,7 +369,7 @@ function criarCota({ de, ate, sempre }, porMetro) {
 /* ---------- A cena ---------- */
 
 /** canvas cobre a abertura inteira; area é o elemento que marca onde o móvel deve ficar. */
-export function criarSala(canvas, area) {
+export async function criarSala(canvas, area) {
   const renderizador = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
   renderizador.toneMapping = THREE.NeutralToneMapping;
   renderizador.shadowMap.enabled = true;
@@ -390,6 +390,8 @@ export function criarSala(canvas, area) {
 
   const materiais = criarMateriais();
   const calmo = matchMedia("(prefers-reduced-motion: reduce)");
+  // Mesma condição do <picture> no index.html: a imagem de espera e o 3D têm de combinar
+  const telaEstreita = matchMedia("(max-width: 859px) and (orientation: portrait), (max-width: 700px)");
   let movel = null, led = null, cotas = [], estreito = null, distancia = 10;
   let segundos = 0, antes = 0, quadro = 0, visivel = true;
   let nivel = 0, tempos = [];
@@ -411,7 +413,7 @@ export function criarSala(canvas, area) {
   function redimensionar() {
     const tela = canvas.getBoundingClientRect(), r = area.getBoundingClientRect();
     if (!tela.width || !r.height) return;
-    trocarMovel(r.width < 480 || r.width / r.height < 1.35);
+    trocarMovel(telaEstreita.matches);
     const porMetro = Math.min(r.width / (movel.largura + 0.55), r.height / (ALTURA + 0.4));
     distancia = tela.height / 2 / Math.tan(ABERTURA_LENTE / 2 * Math.PI / 180) / porMetro;
 
@@ -425,7 +427,7 @@ export function criarSala(canvas, area) {
     for (const c of cotas) { cena.remove(c); c.userData.textura.dispose(); c.userData.materiais.forEach((m) => m.dispose()); }
     cotas = movel.cotas.map((c) => criarCota(c, porMetro));
     cena.add(...cotas);
-    desenhar();
+    if (quadro) desenhar(); // mudar o tamanho apaga o canvas: redesenha já
   }
 
   function desenhar() {
@@ -471,10 +473,14 @@ export function criarSala(canvas, area) {
     quadro = requestAnimationFrame(animar);
   }
 
+  redimensionar();
+  // Prepara os materiais em segundo plano, para a página não congelar no primeiro quadro
+  await renderizador.compileAsync(cena, camera);
+  desenhar();
+
   new ResizeObserver(redimensionar).observe(area);
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; ligarOuDesligar(); }).observe(canvas);
   document.addEventListener("visibilitychange", ligarOuDesligar);
   calmo.addEventListener("change", () => { desenhar(); ligarOuDesligar(); });
   canvas.addEventListener("webglcontextlost", () => cancelAnimationFrame(quadro));
-  redimensionar();
 }
