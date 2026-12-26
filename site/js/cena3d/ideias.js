@@ -289,5 +289,15 @@ export async function criarIdeias(canvas, { inicial, cor, aoMudar }) {
   }).observe(canvas);
   document.addEventListener("visibilitychange", acordar);
 
-  return { escolher, pintar, abrirTudo };
+  /* Cópia do que está na tela. É feita logo depois de desenhar: o navegador apaga o
+     canvas 3D assim que o quadro termina. */
+  function fotografar() {
+    desenhar();
+    const copia = document.createElement("canvas");
+    copia.width = canvas.width; copia.height = canvas.height;
+    copia.getContext("2d").drawImage(canvas, 0, 0);
+    return copia;
+  }
+
+  return { escolher, pintar, abrirTudo, fotografar };
 }

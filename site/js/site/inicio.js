@@ -44,8 +44,9 @@ porId("tentar").addEventListener("click", () => location.reload());
 ligarTelas();
 const salaPronta = abrirSala();
 desenharComodos(porId("casa"));
-ligarIdeias();
-const [marca] = await Promise.all([preencherMarcenaria(), iniciarProjetos()]);
+const marcaPronta = preencherMarcenaria();
+ligarIdeias(marcaPronta);
+const [marca] = await Promise.all([marcaPronta, iniciarProjetos()]);
 ligarNumero(marca); // antes do orçamento, que precisa saber para onde enviar
 ligarOrcamento(marca);
 

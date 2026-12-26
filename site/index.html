@@ -30,7 +30,7 @@
       <a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a>
       <a href="#projetos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 14l5-4 4 4 3-2 4 3"/></svg><span>Projetos</span></a>
       <a href="#ideias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17h6M10 20h4M12 4a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.2h6c0-.4.2-.9.6-1.2A6 6 0 0 0 12 4z"/></svg><span>Ideias</span></a>
-      <a href="#etapas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v8H4zM8 8v4M12 8v5M16 8v4"/></svg><span>Etapas</span></a>
+      <a href="#sobre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.3M18 14.6c2.1.9 3.5 2.8 3.5 5.4"/></svg><span>Sobre</span></a>
       <a href="#orcamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Pedir orçamento</span></a>
     </nav>
   </header>
@@ -105,12 +105,33 @@
           <div class="cores" id="ideias-cores" role="group" aria-label="Cor das portas"></div>
           <button class="botao botao--contorno" id="ideias-abrir" type="button">Abrir tudo</button>
         </div>
-        <a class="botao" id="ideias-pedir" href="#orcamento">Quero algo assim</a>
+        <button class="botao" id="ideias-pedir" type="button">Quero algo assim</button>
       </div>
     </section>
 
-    <!-- 4. COMO FUNCIONA: sequência real, por isso numerada -->
-    <section class="tela secao secao--areia" id="etapas" aria-labelledby="titulo-etapas">
+    <!-- 4. SOBRE: a história da empresa e como o serviço funciona.
+         O texto e a foto vêm de conteudo/marcenaria.json ("sobre" e "fotoSobre").
+         Enquanto estão vazios, aparece o convite para o dono personalizar. -->
+    <div class="tela" id="sobre">
+    <section class="secao historia" aria-labelledby="titulo-sobre">
+      <div class="historia__texto">
+        <h2 id="titulo-sobre">Sobre nós</h2>
+        <p class="historia__real" data-marca="sobre" hidden></p>
+        <div id="historia-convite">
+          <p class="historia__pergunta">Como você quer que a história da sua empresa seja contada?</p>
+          <p>Este espaço é seu. Personalize com o que faz da sua marcenaria única:</p>
+          <ul>
+            <li>Como e quando tudo começou</li>
+            <li>Quem faz os móveis</li>
+            <li>O que os clientes mais elogiam</li>
+          </ul>
+        </div>
+      </div>
+      <div class="historia__foto" id="historia-foto"><p>Foto da oficina ou da equipe</p></div>
+    </section>
+
+    <!-- Sequência real, por isso numerada -->
+    <section class="secao secao--areia" id="etapas" aria-labelledby="titulo-etapas">
       <div class="secao__cabeca">
         <h2 id="titulo-etapas">Como funciona</h2>
         <p>Do primeiro contato à instalação.</p>
@@ -122,13 +143,13 @@
         <li>Produção e instalação<span>Fazemos e montamos na sua casa.</span></li>
       </ol>
     </section>
+    </div>
 
     <!-- 5. ORÇAMENTO: o formulário não grava nada, só monta a mensagem -->
     <section class="tela secao orcamento" id="orcamento" aria-labelledby="titulo-orcamento">
       <div class="orcamento__texto">
         <h2 id="titulo-orcamento">Peça seu orçamento</h2>
         <p>Mande seu pedido e combinamos a visita.</p>
-        <p data-marca="sobre"></p>
         <div class="orcamento__direto">
           <a data-marca="email" hidden></a>
           <a data-marca="whatsapp" target="_blank" rel="noopener" hidden>Chamar no WhatsApp</a>
@@ -191,12 +212,29 @@
     for (const tela of document.querySelectorAll(".tela")) tela.classList.toggle("fora", tela.id !== (document.querySelector(".tela" + (location.hash || "#inicio")) || {id: "inicio"}).id);
   </script>
 
+  <!-- Pedido pronto da tela Ideias (js/site/pedido-ideia.js) -->
+  <dialog class="pedido" id="pedido-ideia" aria-labelledby="pedido-titulo">
+    <div class="pedido__caixa">
+      <div class="pedido__topo">
+        <h2 id="pedido-titulo">Seu pedido está pronto</h2>
+        <button class="pedido__fechar" id="pedido-fechar" type="button" aria-label="Fechar">×</button>
+      </div>
+      <img class="pedido__print" id="pedido-print" alt="">
+      <div class="pedido__acoes">
+        <a class="botao" id="pedido-enviar" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+        <button class="botao botao--contorno" id="pedido-com-print" type="button" hidden>Enviar com o print</button>
+        <a class="pedido__completar" id="pedido-completar" href="#orcamento">Incluir medidas e fotos do lugar</a>
+      </div>
+      <p id="pedido-retorno" role="status"></p>
+    </div>
+  </dialog>
+
   <footer class="rodape">
     <p class="rodape__nome" data-marca="nome">Sua Marcenaria</p>
     <nav aria-label="Rodapé">
       <a href="#projetos">Projetos</a>
       <a href="#ideias">Ideias</a>
-      <a href="#etapas">Etapas</a>
+      <a href="#sobre">Sobre nós</a>
       <a href="#orcamento">Orçamento</a>
     </nav>
     <div class="rodape__contatos">

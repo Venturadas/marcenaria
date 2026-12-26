@@ -1,36 +1,27 @@
 /* Tela "Ideias": escolher um ambiente, mexer nele e pedir algo parecido.
    A cena 3D fica em js/cena3d/ideias.js; aqui estão só os botões. */
+import { CORES, IDEIAS } from "./catalogo-ideias.js";
 import { criar, porId } from "./dom.js";
+import { abrirPedido } from "./pedido-ideia.js";
 import { fimDaTroca } from "./telas.js";
-
-/* comodo: o mesmo texto da lista do formulário de orçamento */
-const IDEIAS = [
-  { id: "cozinha", nome: "Cozinha com ilha", comodo: "Cozinha" },
-  { id: "quarto", nome: "Guarda-roupa", comodo: "Quarto" },
-  { id: "escritorio", nome: "Escritório", comodo: "Escritório" },
-  { id: "banheiro", nome: "Banheiro", comodo: "Banheiro" },
-];
-const CORES = [
-  { nome: "Areia", cor: "#e2d0b4" },
-  { nome: "Verde", cor: "#6d7a5f" },
-  { nome: "Azul", cor: "#4d6273" },
-  { nome: "Café", cor: "#4b362b" },
-  { nome: "Madeira", cor: "#8a5c3e", madeira: true },
-];
 
 const palco = porId("ideias-palco"), imagem = porId("ideias-imagem"), botaoAbrir = porId("ideias-abrir");
 const foto = (ideia) => `imagens/ideia-${ideia.id}.webp`;
-let ideia = IDEIAS[0], cor = CORES[0], cena = null, aberto = false;
+
+// O link de um pedido traz a escolha no endereço (?ideia=quarto&cor=verde): abre igual
+const endereco = new URLSearchParams(location.search);
+const doEndereco = (lista, nome) => lista.find((item) => item.id === endereco.get(nome)) ?? lista[0];
+let ideia = doEndereco(IDEIAS, "ideia"), cor = doEndereco(CORES, "cor"), cena = null, aberto = false;
 
 /* Grupo de botões em que só um fica marcado */
-function criarEscolha(caixa, itens, desenhar, aoEscolher) {
+function criarEscolha(caixa, itens, marcado, desenhar, aoEscolher) {
   const botoes = itens.map((item) => {
     const botao = criar("button", { type: "button", ...desenhar(item) });
     botao.addEventListener("click", () => { marcar(item); aoEscolher(item); });
     return botao;
   });
   const marcar = (item) => botoes.forEach((b, i) => b.setAttribute("aria-pressed", String(itens[i] === item)));
-  marcar(itens[0]);
+  marcar(marcado);
   caixa.replaceChildren(...botoes);
 }
 
@@ -39,14 +30,6 @@ function mostrarIdeia(nova) {
   imagem.src = foto(ideia); // aparece enquanto o 3D não chega, ou se ele não existir
   imagem.alt = `Ideia de projeto: ${ideia.nome}`;
   cena?.escolher(ideia.id);
-}
-
-/* Leva a escolha para o formulário, sem apagar o que a pessoa já escreveu */
-function preencherPedido() {
-  const mensagem = porId("f-mensagem"), frase = `Gostei da ideia: ${ideia.nome}, cor ${cor.nome.toLowerCase()}.`;
-  const resto = mensagem.value.replace(/^Gostei da ideia: .*\n?/, "");
-  mensagem.value = resto ? `${frase}\n${resto}` : frase;
-  porId("f-comodo").value = ideia.comodo;
 }
 
 async function carregarCena() {
@@ -65,11 +48,12 @@ async function carregarCena() {
   palco.addEventListener("pointerdown", () => { porId("ideias-dica").hidden = true; }, { once: true });
 }
 
-export function ligarIdeias() {
-  criarEscolha(porId("ideias-opcoes"), IDEIAS, (item) => ({
+/** marcaPronta: promessa com os contatos da marcenaria */
+export function ligarIdeias(marcaPronta) {
+  criarEscolha(porId("ideias-opcoes"), IDEIAS, ideia, (item) => ({
     filhos: [criar("img", { src: foto(item), alt: "", width: 800, height: 600, loading: "lazy", decoding: "async" }), criar("span", { texto: item.nome })],
   }), mostrarIdeia);
-  criarEscolha(porId("ideias-cores"), CORES, (item) => {
+  criarEscolha(porId("ideias-cores"), CORES, cor, (item) => {
     const amostra = criar("span", { classe: "cores__amostra" });
     amostra.style.background = item.cor;
     return { filhos: [amostra, criar("span", { classe: "so-leitor", texto: item.nome })], title: item.nome };
@@ -78,7 +62,9 @@ export function ligarIdeias() {
   imagem.loading = "lazy";
   mostrarIdeia(ideia);
   botaoAbrir.addEventListener("click", () => cena.abrirTudo(!aberto));
-  porId("ideias-pedir").addEventListener("click", preencherPedido);
+  porId("ideias-pedir").addEventListener("click", async () => {
+    abrirPedido({ marca: await marcaPronta, ideia, cor, foto: cena?.fotografar() ?? null });
+  });
 
   // O 3D é pesado: só começa quando a pessoa abre esta tela, e depois do deslize
   new IntersectionObserver(([e], observador) => {

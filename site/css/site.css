@@ -70,16 +70,16 @@ ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
 
 @media (max-width: 859px) {
   /* No celular o menu flutua embaixo, ao alcance do polegar, com o pedido de
-     orçamento sempre à mão. "Etapas" sai daqui para os outros terem espaço. */
+     orçamento sempre à mão. */
   .menu {
     position: fixed; inset: auto 0.75rem calc(0.9rem + env(safe-area-inset-bottom)); z-index: 20;
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2.1fr);
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.75fr);
     max-width: 30rem; height: 4.4rem; margin-inline: auto; padding: 0.4rem;
     box-shadow: 0 0 0 1px rgb(250 246 239 / 0.22), 0 10px 26px rgb(47 33 26 / 0.3); /* contorno: não some sobre as seções escuras */
   }
   .menu a { flex-direction: column; justify-content: center; gap: 0.2rem; padding: 0; font-size: 0.72rem; font-weight: 560; }
-  .menu a:last-child { font-size: clamp(0.85rem, 4vw, 1rem); font-weight: 640; letter-spacing: -0.01em; }
-  .menu a[href$="#etapas"], .menu a:last-child svg { display: none; }
+  .menu a:last-child { padding: 0 0.6rem; font-size: clamp(0.8rem, 3.6vw, 0.95rem); font-weight: 640; line-height: 1.15; letter-spacing: -0.01em; text-align: center; white-space: normal; }
+  .menu a:last-child svg { display: none; }
   .menu svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
   .topo { position: absolute; }
 }
@@ -220,7 +220,7 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
   background: rgb(250 246 239 / 0.88); font-size: var(--texto-p); white-space: nowrap; pointer-events: none;
 }
 .ideias__painel { display: grid; gap: 0.75rem; padding: var(--e2) var(--margem) 0; }
-.ideias h2 { font-size: clamp(1.5rem, 1.2rem + 1.7vw, 2.6rem); line-height: 1.05; }
+.ideias h2, .pedido h2 { font-size: clamp(1.5rem, 1.2rem + 1.7vw, 2.6rem); line-height: 1.05; }
 .ideias__opcoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e1); }
 .ideias__opcoes button { display: grid; align-content: start; gap: 0.3rem; padding: 0; border: 0; background: none; color: inherit; font-size: 0.8125rem; line-height: 1.2; cursor: pointer; }
 .ideias__opcoes img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 3px solid transparent; background: var(--linho); }
@@ -232,6 +232,23 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 .cores button { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .cores__amostra { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--linha); }
 .cores button[aria-pressed="true"] .cores__amostra { outline: 2px solid var(--grafite); outline-offset: 3px; }
+
+/* Pedido pronto: o print manda na janela, os botões ficam sempre à vista */
+.pedido { width: min(34rem, 100% - 1.5rem); max-height: calc(100dvh - 1.5rem); margin: auto; padding: 0; border: 0; border-radius: 1.4rem; background: var(--papel); color: var(--grafite); }
+.pedido::backdrop { background: rgb(36 26 20 / 0.6); }
+.pedido__caixa { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: var(--e2); max-height: calc(100dvh - 1.5rem); padding: var(--e2) var(--e3) var(--e3); }
+.pedido__topo { display: flex; align-items: center; justify-content: space-between; }
+.pedido__fechar { width: 44px; height: 44px; margin-right: -0.6rem; border: 0; border-radius: 50%; background: none; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.pedido__print { justify-self: center; min-height: 0; max-height: 100%; aspect-ratio: auto; border: 1px solid var(--linha); border-radius: 0.8rem; object-fit: contain; }
+.pedido__print:not([src]) { width: 100%; height: 15rem; background: var(--areia); }
+.pedido__acoes { display: grid; gap: 0.6rem; }
+.pedido__completar { justify-self: center; padding: 0.5rem; font-weight: 600; text-underline-offset: 0.3em; }
+#pedido-retorno:empty { display: none; }
+@media (max-height: 540px) and (orientation: landscape) {
+  .pedido { width: min(46rem, 100% - 1.5rem); }
+  .pedido__caixa { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--e3); }
+  .pedido__topo, #pedido-retorno { grid-column: 1 / -1; }
+}
 
 /* Tela larga: escolhas à esquerda, ambiente ocupando o resto até a borda */
 @media (min-width: 860px), (max-height: 540px) and (orientation: landscape) {
@@ -264,6 +281,18 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 @media (min-width: 760px) { .casa { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e3); } }
 
 /* --- 5. Como funciona: uma trena aberta --------------------------------------------- */
+
+/* História da empresa: texto grande de um lado, foto do outro */
+.historia { display: grid; gap: var(--e4) clamp(2rem, 6vw, 6rem); }
+.historia h2 { margin-bottom: var(--e3); font-size: clamp(2.1rem, 1.4rem + 2.8vw, 4rem); }
+.historia__pergunta { margin-bottom: var(--e2); max-width: 24ch; font-size: clamp(1.35rem, 1.1rem + 1.1vw, 2rem); font-weight: 620; line-height: 1.25; text-wrap: balance; }
+.historia__real { font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3rem); white-space: pre-line; } /* respeita os parágrafos do texto */
+.historia ul { display: grid; gap: 0.5rem; margin-top: var(--e2); }
+.historia li { padding-left: 1.6rem; background: linear-gradient(var(--caramelo) 0 0) 0 0.75em / 1rem 2px no-repeat; }
+.historia__foto { display: grid; place-items: center; aspect-ratio: 4 / 3; padding: var(--e3); border: 2px dashed var(--nogueira); border-radius: var(--raio); background: var(--areia); color: var(--grafite-suave); text-align: center; }
+.historia__foto.com-foto { padding: 0; border: 0; overflow: hidden; }
+.historia__foto img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 860px) { .historia { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; } .historia__foto:not([hidden]) { max-height: 60svh; justify-self: stretch; } }
 
 .regua { counter-reset: etapa; display: grid; }
 .regua li {

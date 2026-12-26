@@ -18,6 +18,20 @@ function usuarioDoInstagram(valor) {
   return (valor ?? "").trim().replace(/^.*instagram\.com\//i, "").replace(/^@/, "").replace(/[/?#].*$/, "");
 }
 
+/* "Sobre nós": o texto e a foto do dono tomam o lugar do convite para personalizar. */
+function contarHistoria({ sobre, fotoSobre, nome }) {
+  const convite = document.getElementById("historia-convite");
+  if (!convite) return; // a página de projeto não tem esta seção
+  const texto = sobre?.trim(), quadro = document.getElementById("historia-foto");
+  convite.hidden = Boolean(texto);
+  for (const alvo of alvos("sobre")) { alvo.textContent = texto ?? ""; alvo.hidden = !texto; }
+  if (fotoSobre) {
+    const foto = Object.assign(new Image(), { loading: "lazy", src: fotoSobre, alt: `Equipe ou oficina: ${nome}` });
+    quadro.replaceChildren(foto);
+    quadro.classList.add("com-foto");
+  } else quadro.hidden = Boolean(texto); // com texto e sem foto, não sobra moldura vazia
+}
+
 export async function preencherMarcenaria() {
   let marca;
   try {
@@ -32,9 +46,7 @@ export async function preencherMarcenaria() {
   }
   for (const alvo of alvos("cidade")) alvo.textContent = marca.cidade ? ` em ${marca.cidade}` : "";
 
-  const sobre = marca.sobre?.trim();
-  for (const alvo of alvos("sobre")) alvo.textContent = sobre ?? "";
-  for (const bloco of document.querySelectorAll('[data-bloco="sobre"]')) bloco.hidden = !sobre;
+  contarHistoria(marca);
 
   ligar("whatsapp", linkWhatsapp(marca.whatsapp, "Olá! Vi o site de vocês e quero um orçamento de móvel planejado."));
   // avisoEmail é opcional: no modelo, avisa que o endereço é só de teste

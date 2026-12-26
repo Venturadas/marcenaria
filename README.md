@@ -36,10 +36,19 @@ de 900 px em `cartao`. Foto pesada é o que mais atrasa o site.
 
 ## Ideias em 3D
 
-A tela "Ideias" mostra ambientes de exemplo, não projetos entregues. Os botões e as cores ficam em
-`site/js/site/ideias.js`, os móveis em `site/js/cena3d/moveis-ideias.js` e a cena em `site/js/cena3d/ideias.js`.
-Ideia nova: crie a função do móvel, registre em `AMBIENTES`, inclua em `IDEIAS` e salve a imagem
-`site/imagens/ideia-<id>.webp` (800 x 600), que aparece enquanto o 3D carrega.
+A tela "Ideias" mostra ambientes de exemplo, não projetos entregues. As ideias e as cores ficam em
+`site/js/site/catalogo-ideias.js`, os móveis em `site/js/cena3d/moveis-ideias.js` e a cena em `site/js/cena3d/ideias.js`.
+Ideia nova: crie a função do móvel, registre em `AMBIENTES`, inclua em `IDEIAS` (`catalogo-ideias.js`) e salve a
+imagem `site/imagens/ideia-<id>.webp` (800 x 600), que aparece enquanto o 3D carrega.
+
+"Quero algo assim" monta o pedido com o print, a descrição e um link para a mesma ideia na mesma cor. A imagem que o
+WhatsApp mostra nesse link vem de `site/ideia/`. **Mudou o domínio, as cores ou os móveis? Gere de novo:**
+`node ferramentas/gerar-ideias.mjs https://seu-dominio.com.br` (com o site rodando na porta 8080 e o Playwright instalado).
+
+## Sobre nós
+
+Escreva a história em `sobre` e o caminho da foto em `fotoSobre`, em `site/conteudo/marcenaria.json`
+(`\n\n` separa parágrafos). Vazios, a tela mostra o convite para personalizar.
 
 ## Orçamento com fotos
 

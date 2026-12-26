@@ -31,7 +31,7 @@ function marcar(tela) {
   const antes = marcador.getBoundingClientRect();
   marcador.getAnimations().forEach((a) => a.cancel());
   marcador.style.transform = "";
-  marcador.hidden = !link?.offsetWidth; // "Etapas" não aparece no menu do celular
+  marcador.hidden = !link?.offsetWidth;
   if (marcador.hidden) return;
   link.append(marcador);
   const depois = marcador.getBoundingClientRect();
