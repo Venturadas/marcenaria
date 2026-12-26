@@ -67,7 +67,7 @@ function criarRenderizador(canvas) {
   return r;
 }
 
-/* "/imagens/x.jpg" no cadastro quer dizer "a partir da raiz do SITE", que pode estar
+/* "/imagens/nome-da-foto" no cadastro quer dizer "a partir da raiz do SITE", que pode estar
    numa subpasta do servidor. Este arquivo mora em js/cena3d/, dois níveis abaixo dela. */
 const RAIZ_DO_SITE = new URL("../../", import.meta.url);
 const enderecoNoSite = (url) => new URL(url.replace(/^\/+/, ""), RAIZ_DO_SITE).href;

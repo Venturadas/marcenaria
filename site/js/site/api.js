@@ -28,7 +28,7 @@ export async function buscarProjetos() {
   return todos
     .filter((p) => p.publicado === true)
     .sort((a, b) => Number(b.destaque === true) - Number(a.destaque === true))
-    // "/imagens/x.jpg" vira "imagens/x.jpg", pelo mesmo motivo da subpasta
+    // "/imagens/nome-da-foto" vira "imagens/x.jpg", pelo mesmo motivo da subpasta
     .map((p) => ({ ...p, foto: { ...p.foto, url: semBarra(p.foto.url), cartao: p.foto.cartao && semBarra(p.foto.cartao) } }));
 }
 
