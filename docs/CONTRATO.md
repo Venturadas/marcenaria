@@ -27,6 +27,7 @@ Com cantos + medidas reais, calcula-se a câmera que tirou a foto. A foto é pro
   "id": 1, "slug": "cozinha-x", "titulo": "...", "comodo": "COZINHA", "descricao": "...",
   "cidade": "...", "ano": 2026, "publicado": true, "destaque": true,
   "foto": { "url": "/imagens/x.jpg", "largura": 1600, "altura": 1067, "credito": "... ou null" },
+  "previa": "imagens/x-3d.webp" (opcional: folha 3D mostrada no cartão do projeto),
   "medidas": { "largura": 3000, "altura": 2400, "profundidade": 600 },
   "cantos": [ {"x":0.1,"y":0.1}, {"x":0.9,"y":0.1}, {"x":0.9,"y":0.9}, {"x":0.1,"y":0.9} ],
   "pecas": [ { "id": 1, "nome": "Porta do aéreo", "tipo": "PORTA", "material": "MDF 18 mm, freijó",
@@ -60,6 +61,10 @@ export function criarCena(canvas, projeto, opcoes = {}) → Promise<Cena>
        permitirGiro(bool)   // arrastar para girar, sem bloquear rolagem vertical no toque
 Sem WebGL a Promise rejeita e a página mostra a foto normal + tabela de peças.
 Outro módulo puro: js/cena3d/calibracao.js export calcularCamera({cantos, medidas, foto}) (sem DOM).
+
+## Abertura — js/cena3d/sala.js
+Móvel de sala modelado por código, sem foto. Abre e fecha sozinho; para fora da tela e com
+"reduzir movimento". Sem WebGL aparece imagens/sala.webp.
 
 ## Vistas — js/site/vistas.js
 A foto fica parada até o clique em "Visualizar projeto", que anima até 1.00. Depois, os botões

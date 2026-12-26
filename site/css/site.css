@@ -72,97 +72,51 @@ ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
 .secao__cabeca p { color: var(--grafite-suave); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); }
 .secao__cabeca > a { margin-left: auto; padding: 0.5rem 0; font-weight: 600; text-underline-offset: 0.3em; }
 
-/* --- 1. Início: o armário ----------------------------------------------------- */
+/* --- 1. Início: título gigante e o móvel 3D ------------------------------------ */
 
-.inicio { padding-bottom: 0; }
-.armario {
+/* Três faixas: título, móvel e botões. O canvas cobre tudo; o móvel sobe um pouco
+   por cima do título, e os dois viram uma imagem só. */
+.inicio {
   position: relative; overflow: hidden;
-  display: grid; grid-template-columns: repeat(var(--colunas, 6), minmax(0, 1fr));
-  grid-template-rows: minmax(0, 23fr) minmax(0, 54fr) minmax(0, 23fr);
-  height: 100svh; min-height: 34rem;
+  display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100svh; min-height: 34rem; padding: 5.2rem var(--margem) 1.75rem;
   border-radius: 0 0 var(--raio-g) var(--raio-g);
-  background: var(--linho);
-  perspective: 1700px; perspective-origin: 50% 46%; /* um ponto de vista só para o móvel todo */
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, var(--papel), var(--areia) 70%, var(--linho));
 }
-/* Sem overflow nem filtro aqui: qualquer um dos dois achataria as portas em 3D */
-.vao { position: relative; display: grid; transform-style: preserve-3d; outline: 1.25px solid var(--nogueira); background: #dcc8a8; }
-.vao__dentro { position: absolute; inset: 9% 9% 0; width: 82%; height: 91%; overflow: visible; }
-.vao__dentro :is(rect, path) { stroke: var(--nogueira); stroke-width: 1.25; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.vao__dentro .a { fill: var(--papel); }
-.vao__dentro .b { fill: #c9a57c; }
-.vao__dentro .c { fill: #a17a56; }
-
-.frente {
-  position: absolute; inset: 0; display: grid; place-items: end center;
-  margin: 0; padding: 0 0.25rem 7%; border: 1.25px solid var(--nogueira); border-radius: 0;
-  background: linear-gradient(90deg, rgb(106 74 52 / 0.07), transparent 22% 80%, rgb(255 255 255 / 0.22)), var(--linho);
-  color: var(--nogueira); cursor: pointer;
-  transition: transform 1.25s cubic-bezier(0.45, 0.05, 0.2, 1);
-}
-.frente--esquerda { transform-origin: 0 50%; }
-.frente--direita { transform-origin: 100% 50%; }
-.vao:has(.frente--esquerda):has(.frente--direita) > .frente--esquerda { right: 50%; }
-.vao:has(.frente--esquerda):has(.frente--direita) > .frente--direita { left: 50%; }
-/* Puxador: um risco na borda que abre */
-.frente::after { content: ""; position: absolute; top: 38%; bottom: 38%; width: 4px; border-radius: 4px; background: var(--nogueira); }
-.frente--esquerda::after { right: 9px; }
-.frente--direita::after { left: 9px; }
-.frente--esquerda.aberta { transform: rotateY(-82deg); }
-.frente--direita.aberta { transform: rotateY(82deg); }
-.frente__medida { font-size: clamp(0.68rem, 0.55rem + 0.35vw, 0.9rem); font-weight: 560; line-height: 1.2; }
-
-.vao--gavetas { background: #a88560; }
-.frente--gaveta { position: relative; inset: auto; place-items: center; padding: 0; }
-.frente--gaveta::after { inset: 14% 36% auto; width: auto; height: 4px; }
-.frente--gaveta .frente__medida { padding-top: 0.6rem; }
-.frente--gaveta.aberta { transform: translateZ(110px); box-shadow: 0 14px 22px rgb(47 33 26 / 0.28); }
-
-/* O vão do título: as duas portas grandes abrem na entrada e ficam abertas */
-.vao--nicho { container-type: size; background: var(--papel); }
-.nicho__texto { place-self: center; display: grid; justify-items: center; gap: clamp(0.75rem, 3cqh, 1.75rem); padding: 1.75rem 2.25rem 1rem; text-align: center; }
-.inicio h1 { max-width: 9em; font-size: min(13.2cqw, 23cqh, 9rem); font-weight: 700; line-height: 0.94; letter-spacing: -0.045em; }
-.nicho__texto p { font-size: clamp(1.05rem, 3.4cqh, 1.4rem); }
-.nicho__acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
-.frente--titulo { padding: 0; cursor: default; transition-duration: 1.7s; pointer-events: none; }
-.pronto .frente--titulo.frente--esquerda { transform: rotateY(-96deg); }
-.pronto .frente--titulo.frente--direita { transform: rotateY(96deg); }
-
-/* Cotas do vão, como no desenho técnico */
-.cota-h, .cota-v { position: absolute; color: var(--grafite); font-size: 0.85rem; font-weight: 640; opacity: 0; transition: opacity 0.6s 1.3s; }
-.pronto :is(.cota-h, .cota-v) { opacity: 1; }
-.cota-h { inset: 0.9rem 2.2rem auto; border-top: 2px solid var(--caramelo); text-align: center; }
-.cota-v { inset: 2.2rem auto 2.2rem 0.9rem; border-left: 2px solid var(--caramelo); }
-.cota-h::before, .cota-h::after, .cota-v::before, .cota-v::after { content: ""; position: absolute; background: var(--caramelo); }
-.cota-h::before, .cota-h::after { top: -7px; width: 2px; height: 12px; }
-.cota-h::before { left: 0; } .cota-h::after { right: 0; }
-.cota-v::before, .cota-v::after { left: -7px; width: 12px; height: 2px; }
-.cota-v::before { top: 0; } .cota-v::after { bottom: 0; }
-.cota-h b, .cota-v b { padding: 0.1rem 0.5rem; border-radius: 4px; background: var(--caramelo); font-weight: inherit; white-space: nowrap; }
-.cota-h b { position: relative; top: -0.8rem; }
-.cota-v b { position: absolute; top: 50%; left: 0; transform: translate(-50%, -50%) rotate(-90deg); }
+.inicio h1 { font-size: min(8.7vw, 21svh, 9.4rem); font-weight: 720; line-height: 0.95; letter-spacing: -0.045em; text-align: center; white-space: nowrap; }
+.inicio__area { margin: -1.5rem 0 0.5rem; }
+.inicio__sala { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.inicio__sala { opacity: 0; transition: opacity 0.9s; }
+.inicio--3d .inicio__sala { opacity: 1; }
+/* Sem WebGL: a mesma cena em imagem parada */
+.inicio--imagem .inicio__area { background: url("../imagens/sala.webp") center / contain no-repeat; }
+.inicio__pe { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem var(--e3); }
+.inicio__pe p { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.5rem); font-weight: 560; }
+.inicio__acoes { display: flex; gap: 0.6rem; }
+.inicio__acoes .botao { min-height: 54px; }
+.inicio__acoes .botao--contorno { background: var(--papel); }
 
 @media (max-width: 859px) {
-  .armario { height: calc(100svh - var(--barra) - env(safe-area-inset-bottom)); min-height: 30rem; grid-template-rows: minmax(0, 22fr) minmax(0, 52fr) minmax(0, 26fr); perspective: 1100px; }
-  .inicio h1 { font-size: min(15.5cqw, 17cqh); }
-  .nicho__texto { padding-inline: 2rem 1.25rem; }
+  .inicio { height: calc(100svh - var(--barra) - env(safe-area-inset-bottom)); min-height: 28rem; padding: 4.6rem 1rem 1.1rem; }
+  .inicio__pe { flex-direction: column; text-align: center; }
 }
-/* Celular pequeno: o vão do título ganha espaço das portas e os botões ficam lado a lado */
-@media (max-width: 400px) {
-  .nicho__texto { gap: 0.7rem; padding-inline: 1.6rem 0.6rem; }
-  .nicho__texto p { font-size: 0.95rem; }
-  .nicho__acoes { flex-wrap: nowrap; gap: 0.4rem; }
-  .nicho__acoes .botao { padding-inline: 0.8rem; font-size: 0.9rem; white-space: nowrap; }
+@media (max-width: 859px) and (orientation: portrait) {
+  .inicio h1 { font-size: min(14.4vw, 12svh); white-space: normal; }
+  .inicio__area { margin-inline: -0.5rem; }
 }
-@media (max-width: 859px) and (max-height: 700px) { .armario { grid-template-rows: minmax(0, 20fr) minmax(0, 60fr) minmax(0, 20fr); } }
-/* Celular deitado: menu mais baixo e quase toda a altura para o título */
-@media (max-height: 540px) {
+@media (max-width: 400px) { .inicio__pe p { font-size: 1rem; } .inicio__acoes .botao { padding-inline: 1.1rem; font-size: 1rem; white-space: nowrap; } }
+/* Celular deitado: texto de um lado, móvel do outro */
+@media (max-height: 540px) and (orientation: landscape) {
+  .inicio { grid-template: minmax(0, 1fr) auto / minmax(0, 5fr) minmax(0, 6fr); column-gap: 1rem; min-height: 16rem; padding-top: 3.8rem; }
+  .inicio h1 { align-self: center; font-size: min(7.4vw, 20svh); text-align: left; white-space: normal; }
+  .inicio__area { grid-area: 1 / 2 / 3 / 3; margin: -3rem 0 0; }
+  .inicio__pe { align-items: flex-start; flex-direction: column; gap: 0.5rem; text-align: left; }
+  .inicio__acoes .botao { min-height: 46px; padding-inline: 1rem; white-space: nowrap; }
+}
+@media (max-height: 540px) and (max-width: 859px) {
+  :root { --barra: 3.25rem; }
   .menu a, .menu a:last-child { gap: 0; }
-  .armario { min-height: 17rem; grid-template-rows: minmax(0, 17fr) minmax(0, 68fr) minmax(0, 15fr); }
-  .nicho__texto { gap: 0.6rem; padding-block: 1.4rem 0.4rem; }
-  .inicio h1 { font-size: min(9cqw, 21cqh); }
-  .nicho__texto p { font-size: 1rem; }
 }
-@media (max-height: 540px) and (max-width: 859px) { :root { --barra: 3.25rem; } }
 
 /* --- Palco: foto + 3D no mesmo lugar -------------------------------------- */
 
@@ -330,60 +284,24 @@ button.pecas__linha:hover { background: rgb(250 246 239 / 0.08); }
 .espera { height: 70vh; background: var(--areia); }
 .recado { padding: var(--e4) 0; font-size: var(--texto-g); color: var(--grafite-suave); }
 
-.projeto { position: relative; }
-.projeto__foto { position: relative; overflow: hidden; border-radius: var(--raio); background: var(--areia); }
-.projeto__foto img { width: 100%; height: auto; aspect-ratio: var(--proporcao); object-fit: cover; }
-.projeto h3 a { text-decoration: none; }
-.projeto h3 a::after { content: ""; position: absolute; inset: 0; }  /* clicar na foto também abre */
-.projeto:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
-.projeto:has(a:focus-visible) { outline: 3px solid var(--caramelo); outline-offset: 6px; box-shadow: 0 0 0 6px var(--grafite); }
-.projeto h3 a:focus-visible { outline: none; box-shadow: none; }
-
-/* Etiqueta em forma de fita de trena, com os risquinhos embaixo */
-.trena {
-  position: absolute; left: 0; bottom: 0; padding: 0.45rem 0.9rem 0.8rem;
-  background:
-    repeating-linear-gradient(to right, var(--grafite) 0 1px, transparent 1px 8px) 0 100% / 100% 6px no-repeat,
-    var(--caramelo);
-  color: var(--grafite); font-weight: 650; line-height: 1.2;
+/* Cartão: foto real, a folha 3D saindo dela, dados e um botão que não dá para confundir */
+.cartoes { display: grid; gap: var(--e3); }
+.cartao { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; padding: clamp(0.75rem, 1.4vw, 1.25rem); border-radius: var(--raio-g); background: var(--areia); }
+.cartao__fotos { position: relative; margin-bottom: 2.75rem; }
+.cartao__foto { width: 100%; height: clamp(15rem, min(30vw, 48svh), 30rem); border-radius: calc(var(--raio-g) - 0.6rem); object-fit: cover; }
+.cartao__previa {
+  position: absolute; right: -0.25rem; bottom: -2.25rem; width: min(58%, 24rem); height: auto;
+  transform: rotate(2deg); filter: drop-shadow(0 10px 18px rgb(47 33 26 / 0.35)); transition: transform 0.4s;
 }
-
-/* Faixa: foto em pé de um lado e título do outro */
-.projeto--faixa .projeto__texto { padding-top: var(--e3); }
-.projeto--faixa h3 { font-size: var(--titulo-m); }
-.projeto__convite {
-  display: inline-flex; align-items: center; min-height: 48px; margin-top: var(--e3); padding: 0 var(--e3);
-  border: 1px solid var(--nogueira); border-radius: 99px; color: var(--nogueira); font-weight: 600;
-}
-.projeto:hover .projeto__convite { background: var(--nogueira); color: var(--papel); }
-
-@media (max-width: 699px) {
-  /* No celular a foto é cortada um pouco, para duas caberem quase numa rolagem */
-  .projeto__foto { aspect-ratio: 4 / 4.4; }
-  .projeto__foto img { height: 100%; }
-  .fileiras { display: grid; gap: var(--e4); }
-  .faixas + .fileiras { margin-top: var(--e4); }
-  .fileiras .projeto__texto { padding-top: var(--e2); }
-}
-@media (min-width: 700px) {
-  .projeto--faixa { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: end; }
-  .projeto--faixa .projeto__texto { padding: 0 0 var(--e2); }
-  /* Foto muito alta não pode passar da tela */
-  .projeto--faixa .projeto__foto { justify-self: start; width: min(100%, calc(92svh * var(--proporcao))); min-width: min(100%, 22rem); }
-
-  /* Fileiras: a largura cresce conforme a proporção, então a altura da fila fica igual */
-  .fileiras { --altura-fila: clamp(17rem, 30vw, 34rem); display: flex; flex-wrap: wrap; gap: var(--e4) var(--e3); }
-  .faixas + .fileiras { margin-top: var(--e5); }
-  .fileiras .projeto { flex: var(--proporcao) 1 calc(var(--altura-fila) * var(--proporcao)); max-width: calc(var(--altura-fila) * var(--proporcao) * 1.5); }
-  .fileiras .projeto__texto { padding-top: var(--e2); }
-  /* Dois projetos: fotos grandes lado a lado, a segunda um degrau abaixo */
-  .fileiras--par .projeto { flex: 1 1 0; max-width: none; }
-  /* A foto nunca passa da altura da tela: dá para ver as duas inteiras de uma vez */
-  .fileiras--par .projeto__foto { height: min(48vw, 70vh); min-height: 20rem; }
-  .fileiras--par .projeto__foto img { height: 100%; }
-}
-.fileiras--par h3 { font-size: var(--texto-g); }
-.fileiras:not(.fileiras--par) h3 { font-size: 1.25rem; }
+.cartao h3 { padding: 0 0.5rem; font-size: clamp(1.4rem, 1.2rem + 0.9vw, 2rem); }
+.cartao__dados { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.9rem 0.5rem 1.25rem; }
+.cartao__dados li { padding: 0.35rem 0.8rem; border-radius: 99px; background: var(--linho); font-weight: 560; }
+.cartao__botao { align-self: end; gap: 0.7rem; width: 100%; min-height: 60px; font-size: 1.2rem; }
+.cartao__botao svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.cartao__botao::after { content: ""; position: absolute; inset: 0; border-radius: var(--raio-g); }
+.cartao:hover .cartao__previa { transform: rotate(0) scale(1.05); }
+.cartao:hover .cartao__botao { background: #cb8f53; }
+@media (min-width: 760px) { .cartoes { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); } .cartao:only-child { max-width: 46rem; } }
 
 /* --- 7. Orçamento ------------------------------------------------------------ */
 

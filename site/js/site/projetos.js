@@ -1,54 +1,38 @@
-/* Monta a lista de projetos. O desenho muda com a quantidade:
-   - 1 projeto: faixa grande, com a foto de um lado e o título do outro;
-   - 2 projetos: duas fotos grandes lado a lado;
-   - 3: uma fileira; 4 ou mais: o primeiro em faixa e o resto em fileiras.
-   Nas fileiras a largura de cada foto segue a proporção dela, sem cortar nada. */
-import { criar } from "./dom.js";
-import { COMODOS, enderecoDoProjeto, metros } from "./formato.js";
+/* Cartões de projeto. Cada um mostra a foto real, a folha 3D em que ela se
+   transforma e um botão grande: quem olha entende que dá para abrir. */
+import { criar, criarSvg } from "./dom.js";
+import { COMODOS, contarPecas, enderecoDoProjeto, metros, pecasDeCorte } from "./formato.js";
 
-function foto(projeto) {
-  const img = criar("img", {
-    alt: `Foto do projeto ${projeto.titulo}`,
-    loading: "lazy",
-    decoding: "async",
-    width: projeto.foto.largura, // reserva o espaço antes de a foto chegar
-    height: projeto.foto.altura,
-    src: projeto.foto.url,
-  });
-  // A etiqueta imita a ponta da trena: caramelo aqui sempre quer dizer medida
-  const trena = criar("span", { classe: "trena medida", texto: `${metros(projeto.medidas.largura)} de largura` });
-  return criar("div", { classe: "projeto__foto", filhos: [img, trena] });
+const imagem = (classe, src, alt, medidas = {}) => criar("img", { classe, src, alt, loading: "lazy", decoding: "async", ...medidas });
+
+/* Cubo aberto: o mesmo desenho de "Por dentro" no menu */
+function iconeCubo() {
+  const icone = criarSvg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+  icone.append(criarSvg("path", { d: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" }));
+  return icone;
 }
 
-function cartao(projeto, grande) {
-  const link = criar("a", { href: enderecoDoProjeto(projeto), texto: projeto.titulo });
-  const texto = criar("div", {
-    classe: "projeto__texto",
-    filhos: [
-      criar("h3", { filhos: [link] }), // o CSS estica este link por cima da foto
-    ],
+function cartao(projeto) {
+  const { foto, previa, titulo, medidas } = projeto;
+  const fotos = criar("div", {
+    classe: "cartao__fotos",
+    filhos: [imagem("cartao__foto", foto.url, `Foto do projeto ${titulo}`, { width: foto.largura, height: foto.altura })],
   });
-  if (grande) {
-    // Decorativo: o título já é o link, e dois links iguais atrapalham quem usa teclado
-    const convite = criar("span", { classe: "projeto__convite", texto: "Abrir em 3D" });
-    convite.setAttribute("aria-hidden", "true");
-    texto.append(convite);
-  }
-  const item = criar("li", { classe: grande ? "projeto projeto--faixa" : "projeto", filhos: [foto(projeto), texto] });
-  item.style.setProperty("--proporcao", projeto.foto.largura / projeto.foto.altura);
-  return item;
+  // A prévia é opcional: projeto novo, ainda sem ela, mostra só a foto
+  if (previa) fotos.append(imagem("cartao__previa", previa, ""));
+
+  const dados = criar("ul", {
+    classe: "cartao__dados",
+    filhos: [`${metros(medidas.largura)} de largura`, contarPecas(pecasDeCorte(projeto).length)].map((texto) => criar("li", { texto })),
+  });
+  // Um link só. O CSS estica a área dele por cima do cartão: tocar na foto também abre.
+  const botao = criar("a", { classe: "botao cartao__botao", href: enderecoDoProjeto(projeto), filhos: [iconeCubo(), "Ver projeto em 3D"] });
+  botao.setAttribute("aria-label", `Ver projeto em 3D: ${titulo}`);
+  return criar("li", { classe: "cartao", filhos: [fotos, criar("h3", { texto: titulo }), dados, botao] });
 }
 
-export function mostrarProjetos(caixa, projetos, { faixas = [2, 3].includes(projetos.length) ? 0 : 1 } = {}) {
-  const partes = [];
-  if (faixas) {
-    partes.push(criar("ul", { classe: "faixas", filhos: projetos.slice(0, faixas).map((p) => cartao(p, true)) }));
-  }
-  if (projetos.length > faixas) {
-    const classe = projetos.length - faixas === 2 ? "fileiras fileiras--par" : "fileiras";
-    partes.push(criar("ul", { classe, filhos: projetos.slice(faixas).map((p) => cartao(p, false)) }));
-  }
-  caixa.replaceChildren(...partes);
+export function mostrarProjetos(caixa, projetos) {
+  caixa.replaceChildren(criar("ul", { classe: "cartoes", filhos: projetos.map(cartao) }));
   caixa.setAttribute("aria-busy", "false");
 }
 

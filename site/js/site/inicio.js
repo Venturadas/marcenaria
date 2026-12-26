@@ -1,6 +1,6 @@
 /* Página inicial: busca os dados e distribui para cada seção. */
+import { abrirSala } from "./abertura.js";
 import { buscarProjetos } from "./api.js";
-import { montarArmario } from "./armario.js";
 import { desenharComodos, ligarComodos } from "./comodos.js";
 import { criar, porId } from "./dom.js";
 import { preencherMarcenaria } from "./marcenaria.js";
@@ -43,7 +43,7 @@ async function iniciarProjetos() {
 }
 
 porId("tentar").addEventListener("click", () => location.reload());
-montarArmario();
+abrirSala();
 ligarMenu();
 desenharComodos(porId("casa"));
 const [marca] = await Promise.all([preencherMarcenaria(), iniciarProjetos()]);

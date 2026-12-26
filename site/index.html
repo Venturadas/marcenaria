@@ -27,23 +27,18 @@
   </header>
 
   <main>
-    <!-- 1. INÍCIO: um armário desenhado do tamanho da tela. As portas são criadas em
-         js/site/armario.js; o título mora dentro do móvel. -->
+    <!-- 1. INÍCIO: um móvel de sala em 3D que abre e fecha sozinho (js/cena3d/sala.js).
+         O canvas cobre a seção inteira, por cima do título e por baixo dos botões;
+         #sala-area só marca o espaço onde o móvel deve caber. -->
     <section class="inicio" id="inicio" aria-label="Início">
-      <div class="armario" id="armario">
-        <div class="vao vao--nicho" id="nicho">
-          <div class="nicho__texto">
-            <h1>Móveis feitos sob medida</h1>
-            <p>Veja cada peça em 3D antes do corte.</p>
-            <div class="nicho__acoes">
-              <a class="botao" href="#orcamento">Pedir orçamento</a>
-              <a class="botao botao--contorno" href="#projetos">Ver projetos</a>
-            </div>
-          </div>
-          <span class="cota-h medida" aria-hidden="true"><b id="nicho-largura"></b></span>
-          <span class="cota-v medida" aria-hidden="true"><b id="nicho-altura"></b></span>
-          <span class="frente frente--esquerda frente--titulo" aria-hidden="true"></span>
-          <span class="frente frente--direita frente--titulo" aria-hidden="true"></span>
+      <h1>Móveis sob medida</h1>
+      <div class="inicio__area" id="sala-area"></div>
+      <canvas class="inicio__sala" id="sala" aria-hidden="true"></canvas>
+      <div class="inicio__pe">
+        <p>Veja cada peça em 3D antes do corte.</p>
+        <div class="inicio__acoes">
+          <a class="botao" href="#orcamento">Pedir orçamento</a>
+          <a class="botao botao--contorno" href="#projetos">Ver projetos</a>
         </div>
       </div>
     </section>
@@ -52,7 +47,7 @@
     <section class="secao projetos" id="projetos" aria-labelledby="titulo-projetos">
       <div class="secao__cabeca">
         <h2 id="titulo-projetos">Projetos</h2>
-        <p>Toque em uma foto para ver medidas e peças.</p>
+        <p>Abra um projeto e veja o móvel em 3D.</p>
         <div class="filtro" id="filtro" role="group" aria-label="Filtrar por cômodo" hidden></div>
       </div>
       <p class="so-leitor" id="aviso-filtro" role="status"></p>

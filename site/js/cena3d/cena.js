@@ -349,7 +349,7 @@ class Cena {
       { quando: 0.47, emVolta: -9, deCima: 5, lente: 24, cantos: aberto, folga: 0.09 },
       { quando: 0.63, emVolta: -19, deCima: 9, lente: 21, cantos: [...this.folha.cantos(this.zFolha - RESPIRO), ...aberto], folga: 0.02 },
       { quando: 0.8, emVolta: -4, deCima: 2.5, lente: 13, cantos: papel, folga: 0.02 },
-      { quando: 1, emVolta: -12, deCima: 3, lente: 15, cantos: [...papel, ...separado], folga: 0.02 },
+      { quando: 1, emVolta: -12, deCima: 3, lente: 15, cantos: [...papel, ...separado], folga: 0.045 },
     ]);
     this.#apontarLuz([...papel, ...separado]);
   }

@@ -9,6 +9,7 @@
     "ano": 2026,
     "publicado": true,
     "destaque": true,
+    "previa": "imagens/cozinha-l-3d.webp",
     "foto": {
       "url": "/imagens/cozinha-l.jpg",
       "largura": 2412,
@@ -532,6 +533,7 @@
     "ano": 2026,
     "publicado": true,
     "destaque": false,
+    "previa": "imagens/bancada-pia-3d.webp",
     "foto": {
       "url": "/imagens/bancada-pia.jpg",
       "largura": 2412,

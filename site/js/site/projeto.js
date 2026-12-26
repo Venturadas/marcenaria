@@ -66,9 +66,9 @@ async function montar3D(projeto, pecas) {
 }
 
 function mostrarOutros(projetos) {
-  const outros = projetos.filter((p) => p.slug !== slug).slice(0, 3);
+  const outros = projetos.filter((p) => p.slug !== slug).slice(0, 2);
   if (!outros.length) return;
-  mostrarProjetos(porId("lista-outros"), outros, { faixas: outros.length === 1 ? 1 : 0 });
+  mostrarProjetos(porId("lista-outros"), outros);
   porId("outros").hidden = false;
 }
 
